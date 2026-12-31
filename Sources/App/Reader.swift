@@ -66,7 +66,7 @@ final class Reader: ObservableObject {
     func start(_ source: Source) {
         stop()
         guard Permissions.screenRecording() else {
-            status = "Allow Page Reader under System Settings → Privacy & Security → Screen Recording, then quit and reopen it."
+            status = "Allow Readingale under System Settings → Privacy & Security → Screen Recording, then quit and reopen it."
             return
         }
         // Ask now, but read the first page regardless; a refusal is explained when the turn fails.

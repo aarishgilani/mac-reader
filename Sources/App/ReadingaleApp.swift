@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct PageReaderApp: App {
+struct ReadingaleApp: App {
     @StateObject private var reader = Reader()
 
     init() {
@@ -13,7 +13,7 @@ struct PageReaderApp: App {
         MenuBarExtra {
             Panel(reader: reader)
         } label: {
-            Image(systemName: reader.state == .reading ? "speaker.wave.2.fill" : "book")
+            Image(systemName: reader.state == .reading ? "speaker.wave.2.fill" : "bird")
         }
         .menuBarExtraStyle(.window)
     }
@@ -70,7 +70,7 @@ struct Panel: View {
             Toggle("Turn pages automatically", isOn: $reader.turnsPages)
 
             Divider()
-            Button("Quit Page Reader") { NSApplication.shared.terminate(nil) }
+            Button("Quit Readingale") { NSApplication.shared.terminate(nil) }
                 .buttonStyle(.plain)
         }
         .padding(16)

@@ -1,4 +1,4 @@
-"""Speaks for Page Reader. Runs offline, on this machine only.
+"""Speaks for Readingale. Runs offline, on this machine only.
 
 Reads JSON lines on stdin:  {"id": 1, "text": "...", "voice": "af_heart", "speed": 1.0}
                             {"clear": true}   forget everything still waiting
@@ -42,7 +42,7 @@ def main(folder):
     kokoro = Kokoro(os.path.join(folder, "kokoro-v1.0.onnx"), os.path.join(folder, "voices-v1.0.bin"))
     emit({"ready": True})
 
-    with tempfile.TemporaryDirectory(prefix="pagereader-") as out:
+    with tempfile.TemporaryDirectory(prefix="readingale-") as out:
         while (job := jobs.get()) is not None:
             try:
                 voice = job["voice"]

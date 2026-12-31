@@ -42,34 +42,34 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/dmg"
           bash build_app.sh "$RUNNER_TEMP/dmg" arm64 x86_64
-          codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Page Reader.app"
+          codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Readingale.app"
       - name: Install the voice from the built app and speak
         run: |
-          VOICE="$RUNNER_TEMP/dmg/Page Reader.app/Contents/Resources/voice"
-          DATA="$HOME/Library/Application Support/PageReader"
+          VOICE="$RUNNER_TEMP/dmg/Readingale.app/Contents/Resources/voice"
+          DATA="$HOME/Library/Application Support/Readingale"
           bash "$VOICE/install_voice.sh"
           echo '{"id": 1, "text": "Good evening, Mr. Bennet.", "voice": "bf_emma", "speed": 1.0}' \
             | "$DATA/venv/bin/python" -B "$VOICE/voice_server.py" "$DATA/model" | tee "$RUNNER_TEMP/voice.txt"
           grep -q '"path"' "$RUNNER_TEMP/voice.txt"
-          codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Page Reader.app"
+          codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Readingale.app"
       - name: Make the DMG
         run: |
           ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
           for try in 1 2 3; do
-            hdiutil create -volname "Page Reader" -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO PageReader.dmg && break
+            hdiutil create -volname "Readingale" -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO Readingale.dmg && break
             sleep 5
           done
-          hdiutil verify PageReader.dmg
+          hdiutil verify Readingale.dmg
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > "$RUNNER_TEMP/notes.md" <<'EOF'
-          Download `PageReader.dmg`, open it and drag Page Reader onto Applications.
+          Download `Readingale.dmg`, open it and drag Readingale onto Applications.
 
           The app isn't notarized by Apple, so macOS blocks the first launch: open System Settings, Privacy & Security, scroll down and click **Open Anyway**.
 
           Needs macOS 14 or later. The natural voice needs Apple silicon and is downloaded from inside the app (about 350 MB).
           EOF
-          gh release create "v$VERSION" PageReader.dmg --target "$GITHUB_SHA" --title "Page Reader $VERSION" \
+          gh release create "v$VERSION" Readingale.dmg --target "$GITHUB_SHA" --title "Readingale $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --latest

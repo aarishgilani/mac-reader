@@ -86,7 +86,7 @@ final class NeuralSpeech: NSObject, SpeechEngine, AVAudioPlayerDelegate {
     private struct Reply: Decodable { let ready: Bool?, id: Int?, path: String?, error: String? }
 
     static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("PageReader")
+        .appendingPathComponent("Readingale")
     /// Scripts travel inside the app, so an update always brings matching ones.
     static let scripts = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/voice")
     private static let python = folder.appendingPathComponent("venv/bin/python")

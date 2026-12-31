@@ -171,10 +171,10 @@ enum Permissions {
     static var controlHelp: String {
         let pane: String
         if #available(macOS 27.3, *) {
-            pane = "System & App Protection Override. Click +, add Page Reader, pick Choose Apps and add Books"
+            pane = "System & App Protection Override. Click +, add Readingale, pick Choose Apps and add Books"
         } else {
-            pane = "Accessibility and turn on Page Reader"
+            pane = "Accessibility and turn on Readingale"
         }
-        return "Page Reader can't turn pages yet. Open System Settings → Privacy & Security → \(pane). Then press Read again."
+        return "Readingale can't turn pages yet. Open System Settings → Privacy & Security → \(pane). Then press Read again."
     }
 }

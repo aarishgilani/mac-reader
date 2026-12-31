@@ -1,9 +1,9 @@
 #!/bin/bash
-# Downloads the offline neural voice into ~/Library/Application Support/PageReader.
+# Downloads the offline neural voice into ~/Library/Application Support/Readingale.
 # Run by the app's "Add the natural voice" button and by install.sh. Prints progress, one line at a time.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-DATA="$HOME/Library/Application Support/PageReader"
+DATA="$HOME/Library/Application Support/Readingale"
 
 [ "$(uname -m)" = arm64 ] || { echo "The natural voice needs an Apple silicon Mac."; exit 1; }
 mkdir -p "$DATA/model"
