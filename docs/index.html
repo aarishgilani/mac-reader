@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Page Reader for Mac</title>
+<title>Readingale for Mac</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A Mac menu bar app that reads Apple Books aloud in a natural voice and turns the pages for you.">
-<meta property="og:title" content="Page Reader for Mac">
+<meta property="og:title" content="Readingale for Mac">
 <meta property="og:description" content="Have Apple Books read to you, page after page, in a natural voice.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
@@ -26,7 +26,7 @@ p{margin:0}
 .red a:focus-visible{outline-color:#fff}
 nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px;padding-block:14px}
 nav a{display:inline-flex;align-items:center;min-height:44px}
-nav b a{text-decoration:none}
+nav b a{text-decoration:none;gap:8px;font:600 21px/1 var(--serif)}nav img{margin-left:-4px}
 nav span{display:flex;gap:24px}
 .lead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px 48px;padding-block:clamp(16px,3vw,32px) 40px}
 .lead h1{flex:1 1 420px}
@@ -72,16 +72,17 @@ li p+p{margin-top:8px}
 .end dl{margin:0;display:grid;gap:18px}.end dt{font-weight:600}.end dd{margin:0}
 .end .get{margin-top:24px}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size:15px}
+@media(max-width:480px){nav{gap:4px 8px}nav b a{font-size:19px}nav img{width:36px;height:36px}nav span{gap:14px;font-size:15px}}
 @media(max-width:760px){.pages,.two{grid-template-columns:minmax(0,1fr)}.pages>div:first-child{background:#fff;padding-bottom:0}.pages>div:last-child{background:#fff;padding-top:0}.book{padding:10px 10px 0}}
 </style>
 </head>
 <body>
 <header class="band red"><div class="in">
-<nav aria-label="Main"><b><a href="#top">Page Reader</a></b><span><a href="#install">Install</a><a href="https://github.com/aarishgilani/mac-reader">Source code</a></span></nav>
+<nav aria-label="Main"><b><a href="#top"><img src="icon.png" alt="" width="40" height="40">Readingale</a></b><span><a href="#install">Install</a><a href="https://github.com/aarishgilani/mac-reader">Source code</a></span></nav>
 <div class="lead" id="top">
 <h1>Have Apple Books read to you</h1>
-<div><p>Page Reader is a Mac menu bar app. It reads the open page aloud in a natural voice, turns it, and carries on.</p>
-<a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/PageReader.dmg">Download for Mac</a>
+<div><p>Readingale is a Mac menu bar app. It reads the open page aloud in a natural voice, turns it, and carries on.</p>
+<a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/Readingale.dmg">Download for Mac</a>
 <small>macOS 14 or later. The natural voice needs Apple silicon.</small></div>
 </div>
 <div class="book"><div class="pages">
@@ -98,7 +99,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size
 
 <main>
 <section class="band"><div class="in two">
-<div class="panel" role="img" aria-label="The Page Reader menu, showing the current sentence, Pause and Stop buttons, a voice menu, and sliders for speed and pause">
+<div class="panel" role="img" aria-label="The Readingale menu, showing the current sentence, Pause and Stop buttons, a voice menu, and sliders for speed and pause">
 <strong>Reading Pride and Prejudice</strong><i>“My dear Mr. Bennet,” said his lady to him one day…</i>
 <div class="fake"><span>Pause</span><span>Stop</span></div>
 <div>Voice: Emma (UK), neural</div>
@@ -107,7 +108,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size
 </div>
 <div><h2>Small menu, long listening</h2>
 <div class="list">
-<div><h3>It keeps going</h3><p>Page Reader turns the page when it reaches the end. A sentence cut in half by the page break is read as one.</p></div>
+<div><h3>It keeps going</h3><p>Readingale turns the page when it reaches the end. A sentence cut in half by the page break is read as one.</p></div>
 <div><h3>It reads like a reader</h3><p>“Mr. Bennet” has no odd stop in the middle, and page numbers are skipped.</p></div>
 <div><h3>You set the pace</h3><p>Choose from eight natural English voices, then adjust the speed and the pause between sentences. Apple’s own voices work too, for other languages.</p></div>
 <div><h3>Your books stay on your Mac</h3><p>Text recognition and speech both run on your computer. The only thing downloaded is the voice, once.</p></div>
@@ -117,23 +118,23 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size
 <section class="band yellow" id="install"><div class="in">
 <h2>Install it in five steps</h2>
 <ol>
-<li><div><h3>Copy it to Applications</h3><p>Open the DMG and drag Page Reader onto the Applications folder.</p></div></li>
-<li><div><h3>Approve the first launch</h3><p>The app isn’t notarized by Apple, so macOS will block it the first time. Open System Settings, go to Privacy &amp; Security, scroll down and click Open Anyway.</p></div></li>
-<li><div><h3>Add the natural voice</h3><p>Click the book icon in the menu bar, then Add the natural voice. It downloads about 350 MB, plus a few supporting files.</p></div></li>
-<li><div><h3>Let it see the page</h3><p>Allow Screen Recording when asked, then quit and reopen Page Reader. It captures only the window it is reading.</p></div></li>
-<li><div><h3>Let it turn the page</h3><p>On macOS 27.3 or later, open Privacy &amp; Security, then System &amp; App Protection Override. Click +, add Page Reader, pick Choose Apps and add only Books.</p><p>On earlier versions, turn on Page Reader under Accessibility.</p></div></li>
+<li><div><h3>Copy it to Applications</h3><p>Open the DMG and drag Readingale onto the Applications folder.</p></div></li>
+<li><div><h3>Approve the first launch</h3><p>The app isn’t notarized by Apple, so macOS says it was not opened. Click Done, not Move to Trash. Then open System Settings, go to Privacy &amp; Security, scroll down and click Open Anyway.</p></div></li>
+<li><div><h3>Add the natural voice</h3><p>Click the bird icon in the menu bar, then Add the natural voice. It downloads about 350 MB, plus a few supporting files.</p></div></li>
+<li><div><h3>Let it see the page</h3><p>Allow Screen Recording when asked, then quit and reopen Readingale. It captures only the window it is reading.</p></div></li>
+<li><div><h3>Let it turn the page</h3><p>On macOS 27.3 or later, open Privacy &amp; Security, then System &amp; App Protection Override. Click +, add Readingale, pick Choose Apps and add only Books.</p><p>On earlier versions, turn on Readingale under Accessibility.</p></div></li>
 </ol>
 </div></section>
 
 <section class="band end"><div class="in">
 <div class="two">
-<div><h2>Open a book and press Read</h2><a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/PageReader.dmg">Download for Mac</a></div>
+<div><h2>Open a book and press Read</h2><a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/Readingale.dmg">Download for Mac</a></div>
 <dl>
 <div><dt>Use page view</dt><dd>Page turning doesn’t work in scrolling view. Keep the book open on the current desktop; other windows can cover it.</dd></div>
 <div><dt>Other apps</dt><dd>Read front window reads whatever is in front, once, without turning pages.</dd></div>
 <div><dt>Intel Macs</dt><dd>These use Apple’s built-in voices, because the natural ones need Apple silicon.</dd></div>
 </dl></div>
-<footer>Page Reader is an independent project, not affiliated with or endorsed by Apple. Apple Books is a trademark of Apple Inc. The voices are Kokoro-82M.</footer>
+<footer>Readingale is an independent project, not affiliated with or endorsed by Apple. Apple Books is a trademark of Apple Inc. The voices are Kokoro-82M.</footer>
 </div></section>
 </main>
 <script>
