@@ -15,7 +15,10 @@ final class Reader: ObservableObject {
     /// Seconds of silence between sentences.
     @Published var sentencePause: Double { didSet { UserDefaults.standard.set(sentencePause, forKey: "sentencePause") } }
     @Published var turnsPages: Bool { didSet { UserDefaults.standard.set(turnsPages, forKey: "turnsPages") } }
-    let voices: [Voice]
+    @Published private(set) var voices: [Voice]
+    @Published private(set) var canAddVoice = VoiceInstaller.isSupported && !NeuralSpeech.isInstalled
+    /// Set while the natural voice is downloading.
+    @Published private(set) var installProgress: String?
 
     private let neural = NeuralSpeech()
     private let system = SystemSpeech()
@@ -24,7 +27,7 @@ final class Reader: ObservableObject {
     private var failures = 0
 
     init() {
-        let voices = (NeuralSpeech.isInstalled ? Voice.neural : []) + Voice.system()
+        let voices = Self.availableVoices()
         let defaults = UserDefaults.standard
         let saved = defaults.string(forKey: "voice")
         self.voices = voices
@@ -32,6 +35,27 @@ final class Reader: ObservableObject {
         speed = defaults.object(forKey: "speed") as? Double ?? 1.0
         sentencePause = defaults.object(forKey: "sentencePause") as? Double ?? 0.1
         turnsPages = defaults.object(forKey: "turnsPages") as? Bool ?? true
+    }
+
+    private static func availableVoices() -> [Voice] {
+        (NeuralSpeech.isInstalled ? Voice.neural : []) + Voice.system()
+    }
+
+    func addNaturalVoice() {
+        guard installProgress == nil else { return }
+        installProgress = "Starting..."
+        Task {
+            do {
+                try await VoiceInstaller.run { self.installProgress = $0 }
+                voices = Self.availableVoices()
+                voiceID = Voice.neural[0].id
+                canAddVoice = false
+                if state == .idle { status = "The natural voice is ready." }
+            } catch {
+                if state == .idle { status = error.localizedDescription }
+            }
+            installProgress = nil
+        }
     }
 
     private var voice: Voice? { voices.first { $0.id == voiceID } }

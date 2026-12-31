@@ -49,6 +49,11 @@ struct Panel: View {
             Picker("Voice", selection: $reader.voiceID) {
                 ForEach(reader.voices) { Text($0.name).tag($0.id) }
             }
+            if let progress = reader.installProgress {
+                Text(progress).foregroundStyle(.secondary)
+            } else if reader.canAddVoice {
+                Button("Add the natural voice (350 MB)") { reader.addNaturalVoice() }
+            }
             HStack {
                 Text("Speed")
                 Slider(value: $reader.speed, in: 0.7...1.6, step: 0.1)

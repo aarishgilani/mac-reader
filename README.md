@@ -7,6 +7,8 @@ Text recognition and speech both run on your Mac. No book text is sent anywhere.
 
 Needs macOS 14 or later. The neural voice also needs Apple silicon.
 
+Download it from [the website](https://aarishgilani.github.io/mac-reader/), or build it from source:
+
     bash install.sh
 
 The first run asks for two permissions in System Settings → Privacy & Security:
@@ -39,6 +41,11 @@ downloaded in System Settings → Accessibility → Spoken Content → System Vo
 ## Remove
 
 Delete `~/Applications/Page Reader.app` and `~/Library/Application Support/PageReader`.
+
+## Release
+
+Raise the version in `Info.plist`, push, then publish a GitHub release tagged with it, such as `v1.1`.
+GitHub Actions builds `PageReader.dmg` and attaches it. The website in `docs/` always links to the latest release.
 
 ## Code
 

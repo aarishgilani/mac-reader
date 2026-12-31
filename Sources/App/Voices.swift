@@ -87,6 +87,8 @@ final class NeuralSpeech: NSObject, SpeechEngine, AVAudioPlayerDelegate {
 
     static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("PageReader")
+    /// Scripts travel inside the app, so an update always brings matching ones.
+    static let scripts = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/voice")
     private static let python = folder.appendingPathComponent("venv/bin/python")
     static var isInstalled: Bool {
         FileManager.default.isExecutableFile(atPath: python.path)
@@ -180,7 +182,7 @@ final class NeuralSpeech: NSObject, SpeechEngine, AVAudioPlayerDelegate {
         if process?.isRunning == true { return }
         let process = Process(), stdin = Pipe(), stdout = Pipe()
         process.executableURL = Self.python
-        process.arguments = [Self.folder.appendingPathComponent("voice_server.py").path,
+        process.arguments = ["-B", Self.scripts.appendingPathComponent("voice_server.py").path,
                              Self.folder.appendingPathComponent("model").path]
         process.standardInput = stdin
         process.standardOutput = stdout
@@ -229,5 +231,32 @@ final class NeuralSpeech: NSObject, SpeechEngine, AVAudioPlayerDelegate {
         } else {
             request.resume(throwing: ReaderError.voice(reply.error ?? "The neural voice gave no audio."))
         }
+    }
+}
+
+/// Downloads the neural voice, for people who installed the app without it.
+enum VoiceInstaller {
+    static var isSupported: Bool {
+        #if arch(arm64)
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    static func run(progress: @escaping @MainActor (String) -> Void) async throws {
+        let process = Process(), output = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = [await NeuralSpeech.scripts.appendingPathComponent("install_voice.sh").path]
+        process.standardOutput = output
+        process.standardError = output
+        try process.run()
+        var last = "The voice could not be installed."
+        for try await line in output.fileHandleForReading.bytes.lines {
+            last = line
+            await progress(line)
+        }
+        process.waitUntilExit()
+        if process.terminationStatus != 0 { throw ReaderError.voice(last) }
     }
 }

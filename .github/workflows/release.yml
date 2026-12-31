@@ -1,0 +1,54 @@
+name: Build and release
+# Publishing a release builds the DMG and attaches it. Other changes to the app are only built and tested.
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "README.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the version matches the release
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "$TAG" = "v$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)"
+      - name: Test the text logic
+        run: |
+          swiftc Sources/Core/PageText.swift Tests/main.swift -o "$RUNNER_TEMP/tests" && "$RUNNER_TEMP/tests"
+          python3 -B Tests/test_spoken_text.py
+      - name: Build the app
+        run: |
+          mkdir -p "$RUNNER_TEMP/dmg"
+          bash build_app.sh "$RUNNER_TEMP/dmg" arm64 x86_64
+          codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Page Reader.app"
+      - name: Install the voice from the built app and speak
+        run: |
+          VOICE="$RUNNER_TEMP/dmg/Page Reader.app/Contents/Resources/voice"
+          DATA="$HOME/Library/Application Support/PageReader"
+          bash "$VOICE/install_voice.sh"
+          echo '{"id": 1, "text": "Good evening, Mr. Bennet.", "voice": "bf_emma", "speed": 1.0}' \
+            | "$DATA/venv/bin/python" -B "$VOICE/voice_server.py" "$DATA/model" | tee "$RUNNER_TEMP/voice.txt"
+          grep -q '"path"' "$RUNNER_TEMP/voice.txt"
+          codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Page Reader.app"
+      - name: Make the DMG
+        run: |
+          ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
+          for try in 1 2 3; do
+            hdiutil create -volname "Page Reader" -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO PageReader.dmg && break
+            sleep 5
+          done
+          hdiutil verify PageReader.dmg
+      - name: Attach the DMG to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" PageReader.dmg --clobber
