@@ -1,25 +1,39 @@
 name: Build and release
-# Publishing a release builds the DMG and attaches it. Other changes to the app are only built and tested.
+# Every change to the app on main is tested, built and published as the next patch release.
+# Run it by hand to choose a minor or major release instead.
 on:
-  release:
-    types: [published]
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "README.md"]
+    paths: ["Sources/**", "voice/**", "Info.plist", "icon.png", "build_app.sh"]
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+concurrency:
+  group: release
 permissions:
   contents: write
 jobs:
-  app:
+  release:
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - name: Check the version matches the release
-        if: github.event_name == 'release'
+        with:
+          fetch-depth: 0
+      - name: Choose the version
         env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: test "$TAG" = "v$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)"
+          BUMP: ${{ inputs.bump || 'patch' }}
+        run: |
+          bash Tests/test_next_version.sh
+          VERSION=$(git tag | bash next_version.sh "$BUMP" "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)")
+          /usr/libexec/PlistBuddy -c "Set CFBundleShortVersionString $VERSION" -c "Set CFBundleVersion $GITHUB_RUN_NUMBER" Info.plist
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Building $VERSION"
       - name: Test the text logic
         run: |
           swiftc Sources/Core/PageText.swift Tests/main.swift -o "$RUNNER_TEMP/tests" && "$RUNNER_TEMP/tests"
@@ -46,9 +60,16 @@ jobs:
             sleep 5
           done
           hdiutil verify PageReader.dmg
-      - name: Attach the DMG to the release
-        if: github.event_name == 'release'
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" PageReader.dmg --clobber
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          Download `PageReader.dmg`, open it and drag Page Reader onto Applications.
+
+          The app isn't notarized by Apple, so macOS blocks the first launch: open System Settings, Privacy & Security, scroll down and click **Open Anyway**.
+
+          Needs macOS 14 or later. The natural voice needs Apple silicon and is downloaded from inside the app (about 350 MB).
+          EOF
+          gh release create "v$VERSION" PageReader.dmg --target "$GITHUB_SHA" --title "Page Reader $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --latest

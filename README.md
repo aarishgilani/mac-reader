@@ -44,8 +44,12 @@ Delete `~/Applications/Page Reader.app` and `~/Library/Application Support/PageR
 
 ## Release
 
-Raise the version in `Info.plist`, push, then publish a GitHub release tagged with it, such as `v1.1`.
-GitHub Actions builds `PageReader.dmg` and attaches it. The website in `docs/` always links to the latest release.
+Push a change to the app to `main`. GitHub Actions tests it, builds `PageReader.dmg` and publishes the next
+patch release, such as `v1.1.1` after `v1.1.0`. The website in `docs/` always links to the latest release.
+
+For a minor or major release, run **Build and release** from the Actions tab and choose which part to raise,
+or set a higher version in `Info.plist`. Otherwise leave that version alone: the released number comes from the
+git tags and is written into the app during the build.
 
 ## Code
 
