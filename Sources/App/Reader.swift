@@ -1,0 +1,202 @@
+import AppKit
+import Combine
+import Foundation
+
+/// The main loop: capture, recognise, speak, turn the page, repeat.
+@MainActor
+final class Reader: ObservableObject {
+    enum State { case idle, reading, paused }
+
+    @Published private(set) var state = State.idle
+    @Published private(set) var status = "Open a book, then press Read."
+    @Published private(set) var sentence = ""
+    @Published var voiceID: String { didSet { UserDefaults.standard.set(voiceID, forKey: "voice") } }
+    @Published var speed: Double { didSet { UserDefaults.standard.set(speed, forKey: "speed") } }
+    /// Seconds of silence between sentences.
+    @Published var sentencePause: Double { didSet { UserDefaults.standard.set(sentencePause, forKey: "sentencePause") } }
+    @Published var turnsPages: Bool { didSet { UserDefaults.standard.set(turnsPages, forKey: "turnsPages") } }
+    let voices: [Voice]
+
+    private let neural = NeuralSpeech()
+    private let system = SystemSpeech()
+    private var task: Task<Void, Never>?
+    private var activity: NSObjectProtocol?
+    private var failures = 0
+
+    init() {
+        let voices = (NeuralSpeech.isInstalled ? Voice.neural : []) + Voice.system()
+        let defaults = UserDefaults.standard
+        let saved = defaults.string(forKey: "voice")
+        self.voices = voices
+        voiceID = voices.first { $0.id == saved }?.id ?? voices.first?.id ?? ""
+        speed = defaults.object(forKey: "speed") as? Double ?? 1.0
+        sentencePause = defaults.object(forKey: "sentencePause") as? Double ?? 0.1
+        turnsPages = defaults.object(forKey: "turnsPages") as? Bool ?? true
+    }
+
+    private var voice: Voice? { voices.first { $0.id == voiceID } }
+    private func engine(for voice: Voice) -> SpeechEngine { voice.engine == .neural ? neural : system }
+
+    // MARK: Controls
+
+    func start(_ source: Source) {
+        stop()
+        guard Permissions.screenRecording() else {
+            status = "Allow Page Reader under System Settings → Privacy & Security → Screen Recording, then quit and reopen it."
+            return
+        }
+        // Ask now, but read the first page regardless; a refusal is explained when the turn fails.
+        if source == .books && turnsPages { _ = Permissions.canControlBooks(ask: true) }
+        state = .reading
+        failures = 0
+        activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled],
+                                                         reason: "Reading aloud")
+        task = Task {
+            var message = "Finished."
+            do {
+                message = try await self.run(source)
+            } catch {
+                message = error.localizedDescription
+            }
+            // After stop(), a newer session may already own the state.
+            if !Task.isCancelled { self.finish(message) }
+        }
+    }
+
+    func stop() {
+        guard state != .idle else { return }
+        task?.cancel()
+        neural.stop()
+        system.stop()
+        finish("Stopped.")
+    }
+
+    func togglePause() {
+        switch state {
+        case .reading:
+            state = .paused
+            neural.pause()
+            system.pause()
+        case .paused:
+            state = .reading
+            neural.resume()
+            system.resume()
+        case .idle:
+            break
+        }
+    }
+
+    private func finish(_ message: String) {
+        task = nil
+        state = .idle
+        status = message
+        sentence = ""
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
+    }
+
+    // MARK: Reading
+
+    private func run(_ source: Source) async throws -> String {
+        var target = try await Screen.findTarget(source)
+        var narration = Narration()
+        var margins: Set<String> = []
+        var emptyPages = 0, pagesRead = 0
+        status = "Reading \(target.title ?? "page")"
+        var page = try await snapshot(target)
+
+        while true {
+            let text = PageParser.parse(page.lines, windowTitle: target.title,
+                                        previousMargins: margins, isWord: Self.isWord)
+            margins = text.margins
+            emptyPages = text.blocks.isEmpty ? emptyPages + 1 : 0
+            if source == .frontWindow || !turnsPages {
+                if text.blocks.isEmpty { throw ReaderError.noText }
+                try await speak(narration.sentences(for: text, isWord: Self.isWord) + narration.finish())
+                return "Finished this page."
+            }
+            // Covers and pictures are fine; a long run of them means something is wrong.
+            if emptyPages > 8 { throw ReaderError.noText }
+
+            try await speak(narration.sentences(for: text, isWord: Self.isWord))
+            pagesRead += 1
+            try await waitWhilePaused()
+            target = try await Screen.findTarget(source, windowID: target.window.windowID)
+            guard let next = try await turnPage(target, from: page) else {
+                try await speak(narration.finish())
+                if !Permissions.canControlBooks() { return Permissions.controlHelp }
+                return pagesRead == 1
+                    ? "The page did not turn. In Books, check the book is in page view, not scrolling view."
+                    : "Reached the last page."
+            }
+            page = next
+        }
+    }
+
+    private func speak(_ sentences: [String]) async throws {
+        for (index, text) in sentences.enumerated() {
+            try await waitWhilePaused()
+            guard let voice else { throw ReaderError.voice("No voice is installed.") }
+            let engine = self.engine(for: voice), speed = self.speed
+            // Queue this sentence first, then the next few, so there are no gaps.
+            for upcoming in sentences[index..<min(index + 4, sentences.count)] {
+                engine.prefetch(upcoming, voice: voice, speed: speed)
+            }
+            sentence = text
+            do {
+                try await engine.speak(text, voice: voice, speed: speed)
+                failures = 0
+            } catch let error as ReaderError {
+                // Skip an unpronounceable sentence, but give up if it keeps happening.
+                failures += 1
+                if failures == 3 { throw error }
+            }
+            try Task.checkCancellation()
+            // Turning the page makes its own gap, so none is added after the last sentence.
+            if index < sentences.count - 1 && sentencePause > 0 {
+                try await Task.sleep(for: .seconds(sentencePause))
+            }
+        }
+    }
+
+    private func waitWhilePaused() async throws {
+        while state == .paused { try await Task.sleep(for: .milliseconds(100)) }
+        try Task.checkCancellation()
+    }
+
+    private func snapshot(_ target: Target) async throws -> PageShot {
+        let image = try await Screen.capture(target)
+        return PageShot(thumbnail: try Screen.thumbnail(image), lines: try await Screen.recognise(image))
+    }
+
+    /// Returns the new page, or nil when the book did not move.
+    private func turnPage(_ target: Target, from old: PageShot) async throws -> PageShot? {
+        for attempt in 1...2 {
+            // First try quietly in the background; bring Books forward only if that fails.
+            if attempt == 2 {
+                PageTurner.focus(target)
+                try await Task.sleep(for: .milliseconds(400))
+            }
+            if attempt == 2 || !PageTurner.chooseNextPageMenu(target) { PageTurner.pressNext(target) }
+            try await waitForNewPage(target, old: old.thumbnail)
+            let new = try await snapshot(target)
+            if new.isNewPage(after: old) { return new }
+        }
+        return nil
+    }
+
+    /// Waits until the picture has changed and the turning animation has settled.
+    private func waitForNewPage(_ target: Target, old: Thumbnail) async throws {
+        var previous = old
+        for _ in 0..<14 {
+            try await Task.sleep(for: .milliseconds(150))
+            let current = try Screen.thumbnail(try await Screen.capture(target))
+            if current.differs(from: old) && !current.differs(from: previous) { return }
+            previous = current
+        }
+    }
+
+    private static func isWord(_ word: String) -> Bool {
+        NSSpellChecker.shared.checkSpelling(of: word, startingAt: 0).location == NSNotFound
+    }
+}
