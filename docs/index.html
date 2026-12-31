@@ -12,6 +12,8 @@
 <style>
 :root{color-scheme:light;--red:#b3261e;--deep:#7d140e;--ink:#231815;--mark:#ffd84d;--serif:Literata,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 system-ui,-apple-system,sans-serif;overflow-x:clip}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -83,7 +85,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size
 <h1>Have Apple Books read to you</h1>
 <div><p>Readingale is a Mac menu bar app. It reads the open page aloud in a natural voice, turns it, and carries on.</p>
 <a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/Readingale.dmg">Download for Mac</a>
-<small>macOS 14 or later. The natural voice needs Apple silicon.</small></div>
+<small>macOS 14 or later. The natural voice needs Apple silicon. macOS blocks the first launch, so <a href="#install">follow the install steps</a>.</small></div>
 </div>
 <div class="book"><div class="pages">
 <div><p class="ch">Chapter 1</p>
@@ -116,10 +118,11 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size
 </div></section>
 
 <section class="band yellow" id="install"><div class="in">
-<h2>Install it in five steps</h2>
+<h2>How to install Readingale</h2>
 <ol>
-<li><div><h3>Copy it to Applications</h3><p>Open the DMG and drag Readingale onto the Applications folder.</p></div></li>
-<li><div><h3>Approve the first launch</h3><p>The app isn’t notarized by Apple, so macOS says it was not opened. Click Done, not Move to Trash. Then open System Settings, go to Privacy &amp; Security, scroll down and click Open Anyway.</p></div></li>
+<li><div><h3>Copy it to Applications</h3><p>Open Readingale.dmg from your Downloads and drag Readingale onto the Applications folder.</p></div></li>
+<li><div><h3>Open it, then click Done</h3><p>macOS will say Readingale was not opened, because the app isn’t notarized by Apple. Click Done, not Move to Trash.</p></div></li>
+<li><div><h3>Click Open Anyway</h3><p>In System Settings, go to Privacy &amp; Security and scroll down to Security. Click Open Anyway next to Readingale and confirm. You do this once per download.</p></div></li>
 <li><div><h3>Add the natural voice</h3><p>Click the bird icon in the menu bar, then Add the natural voice. It downloads about 350 MB, plus a few supporting files.</p></div></li>
 <li><div><h3>Let it see the page</h3><p>Allow Screen Recording when asked, then quit and reopen Readingale. It captures only the window it is reading.</p></div></li>
 <li><div><h3>Let it turn the page</h3><p>On macOS 27.3 or later, open Privacy &amp; Security, then System &amp; App Protection Override. Click +, add Readingale, pick Choose Apps and add only Books.</p><p>On earlier versions, turn on Readingale under Accessibility.</p></div></li>
@@ -141,6 +144,9 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size
 {
   // When each sentence starts, in seconds, for each recording.
   const starts = {emma: [0, 6.78, 20.15, 26.14], heart: [0, 7.5, 22, 28.16], michael: [0, 8.14, 24.07, 31.02]};
+  // Show the install steps while the DMG downloads.
+  document.querySelectorAll('.get').forEach(link => link.addEventListener('click', () =>
+    setTimeout(() => document.getElementById('install').scrollIntoView(), 300)));
   const audio = new Audio(), button = document.getElementById('play'), lines = [...document.querySelectorAll('.s')];
   let voice = 'emma';
   audio.preload = 'none';

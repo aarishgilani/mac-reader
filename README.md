@@ -11,6 +11,9 @@ Download it from [the website](https://aarishgilani.github.io/mac-reader/), or b
 
     bash install.sh
 
+macOS blocks the first launch of the downloaded app. Click **Done**, then **Open Anyway** in System Settings →
+Privacy & Security. The website has [every install step](https://aarishgilani.github.io/mac-reader/#install).
+
 The first run asks for two permissions in System Settings → Privacy & Security:
 
 - **Screen Recording**, to see the page. Quit and reopen Readingale after allowing it.
@@ -45,7 +48,7 @@ Delete `~/Applications/Readingale.app` and `~/Library/Application Support/Readin
 ## Release
 
 Push a change to the app to `main`. GitHub Actions tests it, builds `Readingale.dmg` and publishes the next
-patch release, such as `v1.2.1` after `v1.2.0`. The website in `docs/` always links to the latest release.
+patch release, such as `v1.3.1` after `v1.3.0`. The website in `docs/` always links to the latest release.
 
 For a minor or major release, run **Build and release** from the Actions tab and choose which part to raise,
 or set a higher version in `Info.plist`. Otherwise leave that version alone: the released number comes from the
