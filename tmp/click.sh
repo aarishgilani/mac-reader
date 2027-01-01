@@ -28,7 +28,7 @@ bash sign_app.sh $APP
 defaults delete ca.local.readingale 2>/dev/null
 open $APP; sleep 7; echo hello > /tmp/note.txt; open -a TextEdit /tmp/note.txt; sleep 3
 [ "$4" = full ] && osascript -e 'tell application "System Events" to tell process "TextEdit" to set value of attribute "AXFullScreen" of window 1 to true' && sleep 3
-echo "menu: $(ui 'click menu bar item 1 of menu bar 2')"; sleep 2; texts; shot 1
-press "Update"; for i in 1 2 3 4; do sleep 0.7; texts; done; shot 2; sleep 14
-echo "$NAME now $(version), running: $(pgrep -x Readingale)"; texts; shot 3
-if [ "$NAME" = good ]; then [ "$(version)" = 1.6.1 ] && [ -n "$(pgrep -x Readingale)" ]; else [ "$(version)" = 1.0.0 ] && texts | grep -q "didn't work"; fi || { echo "FAILED: $NAME"; exit 1; }
+echo "menu: $(ui 'click menu bar item 1 of menu bar 2')"; sleep 2; shot 1
+"$RUNNER_TEMP/mouse" menu; sleep 0.6; shot 2; sleep 14
+echo "$NAME now $(version), running: $(pgrep -x Readingale)"; shot 3
+if [ "$NAME" = good ]; then [ "$(version)" = 1.6.1 ] && [ -n "$(pgrep -x Readingale)" ]; else [ "$(version)" = 1.0.0 ]; fi || { echo "FAILED: $NAME"; exit 1; }

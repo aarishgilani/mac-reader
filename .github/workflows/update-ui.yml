@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - run: swiftc tmp/mouse.swift -o "$RUNNER_TEMP/mouse"
       - run: bash tmp/repro.sh "$RUNNER_TEMP/old" 1.6.0 full
         continue-on-error: true
       - run: bash tmp/repro.sh "$RUNNER_TEMP/old2" 1.6.0 window

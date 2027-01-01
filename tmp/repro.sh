@@ -13,18 +13,10 @@ open -a /Applications/Readingale.app; sleep 8
 echo hello > /tmp/note.txt; open -a TextEdit /tmp/note.txt; sleep 3
 [ "$FRONT" = full ] && osascript -e 'tell application "System Events" to tell process "TextEdit" to set value of attribute "AXFullScreen" of window 1 to true' && sleep 3
 echo "menu: $(ui 'click menu bar item 1 of menu bar 2')"; sleep 2; state; shot 1menu
-ui 'set hit to ""
-repeat with e in (entire contents of window 1)
-try
-if role of e is "AXButton" and ((title of e starts with "Update to") or (title of e is "Check now")) then
-set hit to title of e
-click e
-exit repeat
-end if
-end try
-end repeat
-return "clicked " & hit'
-sleep 3; state; shot 2clicked
+"$RUNNER_TEMP/mouse" menu; sleep 1; "$RUNNER_TEMP/mouse" list; shot 2soon
+sleep 3; "$RUNNER_TEMP/mouse" list; state; shot 2clicked
+osascript -e 'tell application "TextEdit" to quit'; sleep 2; echo "with TextEdit closed:"; "$RUNNER_TEMP/mouse" list; shot 2closed
+
 ui 'set hit to ""
 repeat with w in windows
 repeat with e in (entire contents of w)
