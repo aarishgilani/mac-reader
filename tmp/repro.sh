@@ -12,8 +12,7 @@ defaults delete ca.local.readingale 2>/dev/null
 open -a /Applications/Readingale.app; sleep 8
 echo hello > /tmp/note.txt; open -a TextEdit /tmp/note.txt; sleep 3
 [ "$FRONT" = full ] && osascript -e 'tell application "System Events" to tell process "TextEdit" to set value of attribute "AXFullScreen" of window 1 to true' && sleep 3
-echo "menu: $(ui 'click menu bar item 1 of menu bar 1')"; sleep 2; state; shot 1menu
-echo "buttons: $(ui 'get name of every button of entire contents of window 1' | head -c 400)"
+echo "menu: $(ui 'click menu bar item 1 of menu bar 2')"; sleep 2; state; shot 1menu
 ui 'set hit to ""
 repeat with e in (entire contents of window 1)
 try
@@ -40,4 +39,4 @@ end repeat
 end repeat
 return "clicked " & hit'
 for i in 1 2 3 4; do sleep 4; echo "t$i $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/Readingale.app/Contents/Info.plist) pid $(pgrep -x Readingale)"; state; done; shot 3after
-log show --last 2m --style compact --predicate 'process == "Readingale" OR process == "Autoupdate" OR process == "Updater"' 2>/dev/null | grep -i -E "sparkle|update|error|activat" | cut -c1-260 | tail -40
+log show --last 1m --style compact --predicate 'process == "Readingale" AND (subsystem CONTAINS "parkle" OR eventMessage CONTAINS[c] "sparkle")' 2>/dev/null | cut -c1-260 | tail -20

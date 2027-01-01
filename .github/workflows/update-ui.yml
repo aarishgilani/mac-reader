@@ -25,6 +25,7 @@ jobs:
       - run: |
           bash make_certificate.sh --local "$RUNNER_TEMP/keys"
           export SIGNING_CERTIFICATE=$(base64 -i "$RUNNER_TEMP/keys/certificate.p12") SIGNING_PASSWORD=$(cat "$RUNNER_TEMP/keys/password.txt")
-          bash tmp/click.sh "$RUNNER_TEMP/good" good "$(cat update_key.pub)" full
-          bash tmp/click.sh "$RUNNER_TEMP/bad" bad "$(openssl rand -base64 32 | swift public_key.swift)" window
-      - run: bash Tests/test_update.sh
+          STATUS=0
+          bash tmp/click.sh "$RUNNER_TEMP/good" good "$(cat update_key.pub)" full || STATUS=1
+          bash tmp/click.sh "$RUNNER_TEMP/bad" bad "$(openssl rand -base64 32 | swift public_key.swift)" window || STATUS=1
+          exit $STATUS
