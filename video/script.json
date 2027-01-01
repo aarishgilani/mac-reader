@@ -1,0 +1,13 @@
+[
+  {"id": "copy", "gap": 0.8, "say": "Open the download, and drag Readingale into Applications."},
+  {"id": "done", "gap": 0.75, "say": "The first time, macOS won't open it.| Click Done, not Move to Trash."},
+  {"id": "anyway", "gap": 0.75, "say": "In System Settings, under Privacy and Security,| click Open Anyway, and confirm.", "show": "In System Settings, under Privacy & Security,| click Open Anyway, and confirm."},
+  {"id": "see", "gap": 0.85, "say": "Follow the bird. It needs Screen Recording to see the page.| Open System Settings, turn on Readingale, then reopen it."},
+  {"id": "turn", "gap": 1.05, "say": "It needs Accessibility to turn the page."},
+  {"id": "turn2", "gap": 0.3, "say": "From macOS twenty seven point three, pick System and App Protection Override,| for Books only.", "show": "From macOS 27.3, pick System & App Protection Override,| for Books only."},
+  {"id": "voice", "gap": 0.85, "say": "Last, its natural voice arrives."},
+  {"id": "first", "gap": 1.2, "bird": true, "say": "It is a truth universally acknowledged,| that a single man in possession of a good fortune,| must be in want of a wife."},
+  {"id": "read", "gap": 1.1, "say": "Open a book in page view, click the bird in your menu bar,| and press Read Apple Books."},
+  {"id": "page1", "gap": 0.9, "bird": true, "say": "“But it is,” returned she;| “for Mrs. Long has just been here, and she told me all about it.”"},
+  {"id": "page2", "gap": 1.0, "bird": true, "say": "Mr. Bennet made no answer."}
+]

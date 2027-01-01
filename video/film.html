@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Readingale onboarding video</title>
+<style>
+@font-face{font-family:Literata;src:url(../docs/fonts/literata.woff2) format('woff2');font-weight:400 600}
+:root{--red:#b3261e;--deep:#7d140e;--ink:#231815;--mark:#ffd84d;--line:#d9cfcc;--pale:#f4f1f0;--serif:Literata}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:var(--red);color:var(--ink);font:400 34px/1.3 Inter,system-ui,sans-serif}
+body>*{position:absolute}
+#deep,#last{inset:0;background:var(--deep)}#last{background:var(--red)}
+.h{left:110px;top:56px;display:flex;gap:34px;color:#fff;font:600 72px/1.15 var(--serif);white-space:nowrap}.h b{color:var(--mark);font-weight:600}
+.n{left:110px;bottom:34px;color:#fff;font-size:34px;white-space:nowrap}
+.win{background:#fff;border-radius:22px;box-shadow:0 22px 50px #3a080566;overflow:hidden}
+.bar{display:flex;align-items:center;gap:12px;height:64px;padding:0 26px;background:var(--pale);border-bottom:2px solid var(--line);font-weight:600;font-size:32px}
+.bar i{width:18px;height:18px;border-radius:50%;background:#cabfbb}.bar span{margin-left:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:62px;padding:0 28px;border-radius:12px;background:#fff;border:2px solid #cabfbb;font-size:32px;font-weight:500;white-space:nowrap}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.g{border-radius:8px;background:#e6dedb;height:22px}
+.tog{width:88px;height:50px;border-radius:25px;background:#cabfbb;padding:5px;flex:none}.tog i{display:block;width:40px;height:40px;border-radius:50%;background:#fff}
+.row{display:flex;align-items:center;gap:22px;height:92px;padding:0 26px;border-top:2px solid var(--line)}.row .tog{margin-left:auto}
+.chip{align-self:flex-start;padding:8px 20px;border-radius:10px;background:var(--mark);font-weight:600;font-size:34px}
+svg{display:block;overflow:visible}
+
+#dmg{left:845px;top:430px;width:230px;text-align:center;color:#fff;font-weight:600}
+#disk{left:360px;top:330px;width:1200px;height:590px}
+#disk .spot{position:absolute;top:140px;width:300px;text-align:center;font-weight:600;font-size:38px}#disk .spot svg{margin:0 auto 18px}
+#alert{left:530px;top:330px;width:860px;padding:46px 56px;text-align:center}#alert svg{margin:0 auto 20px}
+h2{font-weight:600;font-size:46px;line-height:1.2}
+#alert p{margin:14px 0 36px;font-size:36px}#alert div{display:grid;grid-template-columns:1fr 1fr;gap:24px}#alert .btn{height:84px;font-size:38px}
+#settings{left:250px;top:300px;width:1420px;height:670px}
+#side{position:absolute;left:0;top:64px;bottom:0;width:440px;padding:24px;background:var(--pale);border-right:2px solid var(--line);display:grid;gap:12px;align-content:start}
+#side div{height:72px;display:flex;align-items:center;padding:0 22px;border-radius:12px}#side .on{background:var(--mark);font-weight:600}
+#pane{position:absolute;left:440px;top:64px;right:0;bottom:0;overflow:hidden}
+#scroll{padding:30px 40px}
+#scroll .row{border:0;padding:0;height:86px}
+#sheet{left:600px;top:470px;width:900px;padding:44px 50px;text-align:center}#sheet p{margin:12px 0 30px;font-size:36px}
+
+#hello{left:100px;top:180px;width:1000px;height:790px}
+#hello .band{position:relative;height:301px;background:var(--red);color:#fff}#hello .band>svg{position:absolute;inset:0}
+#hello .lab{position:absolute;top:236px;width:330px;text-align:center;font-size:32px;white-space:nowrap}
+.step{background:#fff;position:absolute;left:0;right:0;top:301px;height:304px;padding:22px 42px;display:flex;flex-direction:column}
+.step h2{font:600 42px/1.2 var(--serif);margin-bottom:8px}.step p{text-wrap:balance;font-size:32px;line-height:1.28}
+.step div{margin-top:auto;display:flex;gap:20px}
+#words{position:absolute;left:42px;right:42px;top:606px;padding-top:18px;border-top:2px solid var(--line);font:400 33px/46px var(--serif);color:#7d6b64}
+#words p{margin-top:8px;font:400 32px/44px Inter;color:var(--ink);font-variant-numeric:tabular-nums}
+.side{left:1150px;width:670px}
+#ask{top:390px;padding:40px 44px;text-align:center}#ask h2{font-size:42px;margin-bottom:30px}#ask .btn{display:flex;height:76px;font-size:36px;margin-top:16px}
+.list{top:300px}.list .in{padding:26px 26px 20px;display:flex;flex-direction:column;gap:18px}.list h2{font-size:40px}.list .row{font-size:36px}
+.plus{width:76px;height:64px;padding:0;font-size:46px}
+
+#menubar{left:0;top:0;width:1920px;height:66px;background:#fff;display:flex;align-items:center;gap:34px;padding:0 34px}
+#menubar .g{height:20px}
+#glyph{position:absolute;left:1440px;top:3px;width:84px;height:60px;border-radius:10px;display:grid;place-items:center}
+#book{left:110px;top:250px;width:1000px;height:730px}
+#pages{position:absolute;inset:64px 0 0;overflow:hidden}
+.page{position:absolute;inset:0;padding:52px 76px;background:#fff;font:400 64px/1.42 var(--serif)}
+.page p+p{margin-top:26px}
+#leaf{transform-origin:left;box-shadow:inset 26px 0 30px -26px #7d140e66}
+#panel{left:1190px;top:78px;width:600px;height:842px;background:var(--pale);transform-origin:292px 0}
+#stage{height:470px;background:var(--red);padding:24px 28px 0;color:#fff;font-weight:600;font-size:36px;position:relative}
+#sheetp{position:absolute;left:24px;right:24px;top:214px;height:256px;background:#fff;border-radius:6px 6px 0 0;color:var(--ink);padding:38px 24px;font:400 34px/1.38 var(--serif);overflow:hidden}
+#sheetp u{position:absolute;left:24px;right:24px;top:20px;height:6px;border-radius:3px;background:#f0d4d2}#sheetp u i{display:block;height:6px;border-radius:3px;background:var(--red)}
+#ctl{padding:24px 28px;display:grid;gap:20px;font-size:32px}#ctl>div{display:flex;align-items:center;gap:18px;position:relative}
+#ctl .btn{height:68px}#b1{margin-top:-88px}#ctl .knob{flex:1;height:8px;border-radius:4px;background:#cabfbb;position:relative}#ctl .knob::after{content:"";position:absolute;left:var(--p);top:-14px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006}
+
+#bye{left:0;right:0;top:170px;text-align:center;color:#fff}#bye h1{font:600 112px/1.1 var(--serif)}#bye p{margin-top:26px;font-size:42px}
+#wire{left:0;top:800px}
+#bird{left:0;top:0;transform-origin:0 0}
+#cursor{left:0;top:0;width:60px}#ring{left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:8px solid var(--mark)}
+#poster{inset:0;background:var(--red);color:#fff;display:none}#poster h1{position:absolute;left:110px;top:120px;width:900px;font:600 116px/1.08 var(--serif)}
+#poster p{position:absolute;left:114px;top:850px;font-size:42px;width:700px}#poster i{position:absolute;left:1180px;top:610px;width:740px;height:470px;background:#fff;border-radius:10px 0 0 0;padding:60px;font:400 46px/1.5 var(--serif);color:var(--ink)}
+</style></head><body>
+
+<div id="dmg"><svg width="170" height="200" viewBox="0 0 170 200" style="margin:0 auto 18px"><path d="M10 0h105l45 45v145a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V10A10 10 0 0 1 10 0z" fill="#fff"/><path d="M115 0v45h45z" fill="#e6c9c6"/><use href="#app" transform="translate(30 76) scale(.1)"/></svg>Readingale.dmg</div>
+
+<div id="disk" class="win"><div class="bar"><i></i><i></i><i></i><span>Readingale</span></div>
+<div class="spot" style="left:120px"><svg width="220" height="220" viewBox="0 0 1000 1000"><use href="#app"/></svg>Readingale</div>
+<svg style="position:absolute;left:520px;top:240px" width="160" height="60"><path d="M4 30H144M116 6l30 24-30 24" fill="none" stroke="#cabfbb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="spot" style="left:780px"><svg id="folder" width="260" height="220" viewBox="0 0 260 220"><path d="M8 44a14 14 0 0 1 14-14h66l24 24h126a14 14 0 0 1 14 14v124a14 14 0 0 1-14 14H22a14 14 0 0 1-14-14z" fill="#e0a800"/><path d="M8 84h244v108a14 14 0 0 1-14 14H22a14 14 0 0 1-14-14z" fill="#ffd84d"/></svg>Applications</div></div>
+<svg id="ghost" width="220" height="220" viewBox="0 0 1000 1000" style="left:0;top:0"><use href="#app"/></svg>
+
+<div id="alert" class="win"><svg width="130" height="130" viewBox="0 0 1000 1000"><use href="#app"/></svg><h2>“Readingale” was not opened</h2><p>Apple could not verify this app.</p><div><span class="btn go" id="done">Done</span><span class="btn">Move to Trash</span></div></div>
+
+<div id="settings" class="win"><div class="bar"><i></i><i></i><i></i><span>System Settings</span></div>
+<div id="side"><div><span class="g" style="width:190px"></span></div><div><span class="g" style="width:250px"></span></div><div><span class="g" style="width:150px"></span></div><div class="on">Privacy &amp; Security</div><div><span class="g" style="width:220px"></span></div><div><span class="g" style="width:170px"></span></div></div>
+<div id="pane"><div id="scroll"><h2 style="margin-bottom:16px">Privacy &amp; Security</h2><div id="fill"></div>
+<h2 style="margin:40px 0 20px">Security</h2><div style="border:2px solid var(--line);border-radius:16px;padding:30px 32px"><p style="font-size:36px;margin-bottom:24px">“Readingale” was blocked to protect your Mac.</p><span class="btn go" id="anyway" style="height:80px;font-size:38px">Open Anyway</span></div><div style="height:130px"></div></div></div></div>
+<div id="sheet" class="win"><h2>Open Readingale?</h2><p>Confirm with your password or Touch ID.</p><span class="btn go" id="confirm" style="height:80px;font-size:38px">Open Anyway</span></div>
+
+<div id="deep"></div>
+<div id="hello" class="win"><div class="band"><svg width="1000" height="301" viewBox="0 0 704 212"><path id="w0" fill="none" stroke="#7d140e" stroke-width="7"/><path id="w1" fill="none" stroke="#ffd84d" stroke-width="7"/></svg>
+<div class="lab" style="left:1px"></div><div class="lab" style="left:335px"></div><div class="lab" style="left:669px"></div></div>
+<div class="step"><h2>Let it see the page</h2><p>When macOS asks about Screen Recording, click Open System Settings and turn on Readingale in the list.</p><div><span class="btn go" id="allow1">Allow Screen Recording</span></div></div>
+<div class="step"><h2>Now reopen Readingale</h2><p>It has to start again before macOS lets it see. This window comes back by itself.</p><div><span class="btn go" id="reopen">Reopen Readingale</span><span class="btn">Show the list again</span></div></div>
+<div class="step"><h2>Let it turn the page</h2><p>When macOS asks about Accessibility, click Open System Settings and turn on Readingale in the list.</p><div><span class="btn go" id="allow2">Allow Accessibility</span><span class="btn">I'll turn them myself</span></div></div>
+<div class="step"><h2>Let it turn the page</h2><p>In Privacy &amp; Security, open System &amp; App Protection Override and click +. Add Readingale, pick Choose Apps, and add only Books.</p><div><span class="btn go">Open Privacy &amp; Security</span><span class="btn">I'll turn them myself</span></div></div>
+<div class="step"><h2>Let it find its voice</h2><p>The sentence below fills in as the voice arrives.</p><div><span class="btn go">Start with an Apple voice</span></div></div>
+<div class="step"><h2>It has its voice</h2><p>Everything is in place. This is the first sentence it will read to you.</p><div><span class="btn go" id="hear">Hear the first sentence</span></div></div>
+<div class="step"><h2>Open a book and press Read</h2><p>The bird lives in your menu bar, at the top right of the screen.</p><div><span class="btn go">Open Apple Books</span><span class="btn">Hear it again</span></div></div>
+<div id="words"><span></span><p></p></div></div>
+
+<div id="ask" class="win side"><h2>macOS asks about<br>Screen Recording</h2><span class="btn go" id="open">Open System Settings</span><span class="btn">Deny</span></div>
+<div id="list1" class="win side list"><div class="bar"><i></i><i></i><i></i><span>System Settings</span></div><div class="in"><h2>Screen Recording</h2></div>
+<div class="row"><span class="g" style="width:210px"></span><span class="tog"><i></i></span></div><div class="row"><svg width="58" height="58" viewBox="0 0 1000 1000"><use href="#app"/></svg>Readingale<span class="tog" id="tog1"><i></i></span></div><div class="row"><span class="g" style="width:260px"></span><span class="tog"><i></i></span></div></div>
+<div id="list2" class="win side list"><div class="bar"><i></i><i></i><i></i><span>System Settings</span></div><div class="in"><span class="chip">Before macOS 27.3</span><h2>Accessibility</h2></div>
+<div class="row"><span class="g" style="width:210px"></span><span class="tog"><i></i></span></div><div class="row"><svg width="58" height="58" viewBox="0 0 1000 1000"><use href="#app"/></svg>Readingale<span class="tog" id="tog2"><i></i></span></div><div class="row"><span class="g" style="width:260px"></span><span class="tog"><i></i></span></div></div>
+<div id="list3" class="win side list"><div class="bar"><i></i><i></i><i></i><span>System Settings</span></div><div class="in"><span class="chip">macOS 27.3 or later</span><h2 style="font-size:36px;white-space:nowrap">System &amp; App Protection Override</h2></div>
+<div style="height:278px;border-top:2px solid var(--line)"><div class="row" id="r1" style="border:0"><svg width="58" height="58" viewBox="0 0 1000 1000"><use href="#app"/></svg>Readingale</div>
+<div class="row" id="r2"><svg width="44" height="44"><circle cx="22" cy="22" r="19" fill="none" stroke="#b3261e" stroke-width="5"/><circle cx="22" cy="22" r="10" fill="#b3261e"/></svg>Choose Apps</div>
+<div class="row" id="r3" style="padding-left:92px"><svg width="44" height="44"><rect width="44" height="44" rx="10" fill="#b3261e"/><path d="M11 23l8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Books</div></div>
+<div class="row"><span class="btn plus" id="plus">+</span></div></div>
+
+<div id="menubar"><span class="g" style="width:120px"></span><span class="g" style="width:80px"></span><span class="g" style="width:80px"></span><span class="g" style="width:110px"></span>
+<span id="glyph"><svg width="58" height="40" viewBox="216 200 660 470"><path d="M752 282L872 316L756 346Z" fill="#231815"/><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="#231815"/><path d="M478 590L478 656M546 590L546 656" stroke="#231815" stroke-width="36" stroke-linecap="round"/><circle id="hole" cx="692" cy="292" r="27" fill="#fff"/></svg></span>
+<span class="g" style="position:absolute;left:1600px;width:44px"></span><span class="g" style="position:absolute;left:1676px;width:44px"></span><span class="g" style="position:absolute;left:1752px;width:134px"></span></div>
+<div id="book" class="win"><div class="bar"><i></i><i></i><i></i><span>Pride and Prejudice</span></div><div id="pages"><div class="page"><p>Mr. Bennet made no answer.</p><p>“Do you not want to know who has taken it?” cried his wife impatiently.</p></div><div class="page" id="leaf"><p>“But it is,” returned she; “for Mrs. Long has just been here, and she told me all about it.”</p></div></div></div>
+<div id="panel" class="win"><div id="stage"><span></span><div id="sheetp"><u><i></i></u><span></span></div></div>
+<div id="ctl"><div id="b0"><span class="btn go" id="read">Read Apple Books</span></div><div id="b1"><span class="btn go">Pause</span><span class="btn">Stop</span></div>
+<div>Voice<span class="btn" style="flex:1;justify-content:flex-start;height:60px">Heart (US) – neural</span></div><div>Speed<span class="knob" style="--p:30%"></span>1.0×</div><div>Turn pages automatically<svg width="44" height="44" style="margin-left:auto"><rect width="44" height="44" rx="10" fill="#b3261e"/><path d="M11 23l8 8 15-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div>
+
+<div id="last"></div>
+<div id="bye"><h1>Now enjoy your book</h1><p>It reads the page, turns it and carries on.</p></div>
+<svg id="wire" width="1920" height="60"><path d="M-10 10Q480 50 960 26T1930 14" fill="none" stroke="#ffd84d" stroke-width="12"/></svg>
+
+<div id="poster"><h1>Set up Readingale</h1><p>Watch how in one minute</p><i>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</i></div>
+<div id="bird"><svg id="bsvg" viewBox="0 0 650 460"><g id="flip"><g transform="translate(-222 -212)"><path d="M478 590v66M546 590v66" stroke="#7d140e" stroke-width="20" stroke-linecap="round"/><path id="bu" d="M756 268L858 240L766 316Z" fill="#fff"/><path id="bl" d="M766 312L842 340L758 350Z" fill="#fff"/><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="#ffd84d"/><path id="wing" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="#e0a800"/><ellipse id="eye" cx="692" cy="292" rx="19" ry="19" fill="#231815"/></g></g></svg></div>
+<div id="cursor"><div id="ring" style="position:absolute"></div><svg id="arrow" width="60" height="76" viewBox="0 0 60 76"><path d="M4 4v56l14-12 10 24 12-5-10-23h19z" fill="#231815" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg></div>
+
+<svg width="0" height="0" style="left:0"><defs><g id="app"><rect x="90" y="90" width="824" height="824" rx="186" fill="#b3261e"/><path d="M196 640C300 606 420 612 512 666V836C420 786 300 780 196 814Z" fill="#fff"/><path d="M828 640C724 606 604 612 512 666V836C604 786 724 780 828 814Z" fill="#ebdfdc"/><path d="M478 590v66M546 590v70" stroke="#7d140e" stroke-width="20" stroke-linecap="round"/><path d="M756 275L858 240L772 312ZM772 318L842 340L764 348Z" fill="#fff"/><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="#ffd84d"/><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="#e0a800"/><circle cx="692" cy="292" r="19" fill="#231815"/></g></defs></svg>
+<script src="film.js"></script></body></html>
