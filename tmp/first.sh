@@ -16,10 +16,13 @@ pgrep -x Readingale | grep -q "^$OLD$" && "$C" 110 368; sleep 6
 NEW=$(pgrep -x Readingale); echo "pid $OLD then $NEW"
 ok "reopened by itself" '[ -n "$NEW" ] && [ "$NEW" != "$OLD" ]'; ok "window came back" has; shot f4turn
 "$C" 110 368; sleep 4; shot f5accessibility; "$C" 300 146 universalAccessAuthWarn; sleep 4; "$C" list
-grant kTCCServiceAccessibility; sleep 3; shot f6voice
+grant kTCCServiceAccessibility; "$C" notify; sleep 3; shot f6voice
 osascript -e 'tell application "System Settings" to quit'; 
 for i in $(seq 90); do [ -e "$HOME/Library/Application Support/Readingale/installed" ] && break; sleep 2; done
-ok "voice arrived" '[ -e "$HOME/Library/Application Support/Readingale/installed" ]'; sleep 3; shot f7hear
+ok "voice arrived" '[ -e "$HOME/Library/Application Support/Readingale/installed" ]'; sleep 3; shot f6after
+OLD=$(pgrep -x Readingale); "$C" 400 368; sleep 7; NEW=$(pgrep -x Readingale)
+[ "$OLD" = "$NEW" ] && echo "note permission was noticed live" || echo "note permission needed reopening"
+ok "window came back again" has; shot f7hear
 ok "not finished too early" '[ "$(pref setUp)" != 1 ]'
 "$C" 110 368; sleep 7; ok "voice helper is speaking" 'pgrep -f voice_server.py >/dev/null'; shot f8speaking; sleep 8; shot f9read
 ok "finished" '[ "$(pref setUp)" = 1 ]'

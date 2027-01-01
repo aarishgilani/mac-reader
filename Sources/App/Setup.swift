@@ -16,6 +16,9 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
         didSet { UserDefaults.standard.set(wantsVoice, forKey: "wantsVoice") }
     }
 
+    /// macOS normally tells us when page turning is allowed. If it doesn't, reopening finds out.
+    @Published private(set) var askedToTurn = false
+
     let reader: Reader
     private var window: NSWindow?
     private var watch: Task<Void, Never>?
@@ -125,6 +128,7 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
 
     func askToTurn() {
         _ = Permissions.canControlBooks(ask: true)
+        askedToTurn = true
         showListUnlessAsking(Permissions.limitsControlToApps ? nil : "Privacy_Accessibility")
     }
 
@@ -210,14 +214,14 @@ struct SetupView: View {
     private struct Action { let name: String, run: () -> Void }
 
     private var instructions: some View {
-        let (title, text, main, other) = content
+        let (title, text, main, others) = content
         return VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.system(size: 26, weight: .semibold, design: .serif)).accessibilityAddTraits(.isHeader)
             Text(text).font(.system(size: 15)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             HStack(spacing: 16) {
                 Button(main.name, action: main.run).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
-                if let other { Button(other.name, action: other.run) }
+                ForEach(others, id: \.name) { Button($0.name, action: $0.run) }
             }
             .controlSize(.large)
         }
@@ -226,47 +230,48 @@ struct SetupView: View {
         .frame(height: 192)
     }
 
-    private var content: (String, String, Action, Action?) {
+    private var content: (String, String, Action, [Action]) {
         let appleVoice = Action(name: "Start with an Apple voice", run: setup.useAppleVoice)
         switch setup.step {
         case .move:
             return ("Move it to Applications first",
                     "Readingale is running from the disk image or your Downloads folder, where macOS won't remember its permissions. Quit, drag Readingale into Applications, and open it from there.",
-                    Action(name: "Quit Readingale", run: setup.quit), nil)
+                    Action(name: "Quit Readingale", run: setup.quit), [])
         case .see:
             return ("Let it see the page",
                     "When macOS asks about Screen Recording, click Open System Settings and turn on Readingale in the list. It takes pictures of the window it is reading and nothing else, and doesn't keep them.",
-                    Action(name: "Allow Screen Recording", run: setup.askToSee), nil)
+                    Action(name: "Allow Screen Recording", run: setup.askToSee), [])
         case .reopen:
             return ("Now reopen Readingale",
                     "Once Readingale is turned on in the list, it has to start again before macOS lets it see. This window comes back by itself.",
-                    Action(name: "Reopen Readingale", run: setup.reopen), Action(name: "Show the list again", run: setup.askToSee))
+                    Action(name: "Reopen Readingale", run: setup.reopen), [Action(name: "Show the list again", run: setup.askToSee)])
         case .turn:
             return ("Let it turn the page",
                     Permissions.limitsControlToApps
                         ? "In Privacy & Security, open System & App Protection Override and click +. Add Readingale, pick Choose Apps, and add only Books."
                         : "When macOS asks about Accessibility, click Open System Settings and turn on Readingale in the list. It uses this only to turn pages in Books.",
                     Action(name: Permissions.limitsControlToApps ? "Open Privacy & Security" : "Allow Accessibility", run: setup.askToTurn),
-                    Action(name: "I'll turn them myself", run: setup.skipTurning))
+                    [Action(name: "I'll turn them myself", run: setup.skipTurning)]
+                        + (setup.askedToTurn ? [Action(name: "Already on? Reopen Readingale", run: setup.reopen)] : []))
         case .voice:
             if reader.installProgress != nil {
                 return ("Let it find its voice",
                         "The sentence below fills in as the voice arrives. If you don't want to wait, start with an Apple voice and the natural one takes over when it is ready.",
-                        appleVoice, nil)
+                        appleVoice, [])
             }
             if let error = reader.installError {
-                return ("The voice didn't arrive", error, Action(name: "Try again", run: setup.downloadVoice), appleVoice)
+                return ("The voice didn't arrive", error, Action(name: "Try again", run: setup.downloadVoice), [appleVoice])
             }
             return ("Let it find its voice",
                     "The natural voice is a download of about 350 MB. After that it works without the internet. Apple's own voices need no download.",
-                    Action(name: "Download the voice", run: setup.downloadVoice), appleVoice)
+                    Action(name: "Download the voice", run: setup.downloadVoice), [appleVoice])
         case .hear:
             return ("It has its voice", "Everything is in place. This is the first sentence it will read to you.",
-                    Action(name: "Hear the first sentence", run: setup.hear), nil)
+                    Action(name: "Hear the first sentence", run: setup.hear), [])
         case .read:
             return ("Open a book and press Read",
                     "The bird lives in your menu bar, at the top right of the screen. Open a book in page view, click the bird, and press Read Apple Books.",
-                    Action(name: "Open Apple Books", run: setup.openBooks), Action(name: "Hear it again", run: setup.hear))
+                    Action(name: "Open Apple Books", run: setup.openBooks), [Action(name: "Hear it again", run: setup.hear)])
         }
     }
 

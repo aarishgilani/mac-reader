@@ -1,5 +1,9 @@
 // click list | click <x> <y>   points are from the top left of Readingale's welcome window
 import AppKit
+if CommandLine.arguments[1] == "notify" {   // what flipping the real switch sends
+    DistributedNotificationCenter.default().postNotificationName(.init("com.apple.accessibility.api"), object: nil, userInfo: nil, deliverImmediately: true)
+    RunLoop.main.run(until: Date() + 0.5); exit(0)
+}
 let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
 var box: CGRect?
 for (order, w) in all.enumerated() where (w[kCGWindowLayer as String] as? Int) == 0 {
