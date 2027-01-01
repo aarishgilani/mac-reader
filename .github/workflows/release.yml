@@ -68,7 +68,13 @@ jobs:
             hdiutil create -volname "Readingale" -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO Readingale.dmg && break
             sleep 5
           done
-          hdiutil verify Readingale.dmg
+          # The new file can stay busy for a moment.
+          for try in 1 2 3 4 5; do
+            hdiutil verify Readingale.dmg && exit 0
+            sleep 5
+          done
+          echo "::error::The disk image did not pass its check."
+          exit 1
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
