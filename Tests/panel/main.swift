@@ -54,7 +54,18 @@ MainActor.assumeIsolated {
         ForEach(0..<3) { column in
             VStack(spacing: 12) {
                 ForEach([column, column + 3], id: \.self) { index in
-                    Panel(reader: Reader(), updates: Updates(showing: steps[index])).background(Color(nsColor: .windowBackgroundColor))
+                    Panel(reader: Reader(), updates: Updates(showing: steps[index]), setup: Setup(reader: Reader())).background(Color(nsColor: .windowBackgroundColor))
+                }
+            }
+        }
+    }.padding(12).background(Color(white: 0.85)))
+    let setup: [[Setup.Step]] = [[.see, .turn, .hear], [.reopen, .voice, .read], [.move]]
+    draw("setup", HStack(alignment: .top, spacing: 12) {
+        ForEach(setup, id: \.self) { column in
+            VStack(spacing: 12) {
+                ForEach(column, id: \.self) { step in
+                    let reader = Reader()
+                    SetupView(setup: Setup(reader: reader, showing: step), reader: reader)
                 }
             }
         }

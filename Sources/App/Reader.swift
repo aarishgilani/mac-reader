@@ -31,6 +31,7 @@ final class Reader: ObservableObject {
     @Published private(set) var canAddVoice = VoiceInstaller.isSupported && !NeuralSpeech.isInstalled
     /// Set while the natural voice is downloading.
     @Published private(set) var installProgress: String?
+    @Published private(set) var installError: String?
 
     private let neural = NeuralSpeech()
     private let system = SystemSpeech()
@@ -58,6 +59,7 @@ final class Reader: ObservableObject {
     func addNaturalVoice() {
         guard installProgress == nil else { return }
         installProgress = "Starting..."
+        installError = nil
         Task {
             do {
                 try await VoiceInstaller.run { self.installProgress = $0 }
@@ -66,6 +68,7 @@ final class Reader: ObservableObject {
                 canAddVoice = false
                 if state == .idle { status = "The natural voice is ready." }
             } catch {
+                installError = error.localizedDescription
                 if state == .idle { status = error.localizedDescription }
             }
             installProgress = nil
@@ -94,12 +97,27 @@ final class Reader: ObservableObject {
 
     func start(_ source: Source) {
         stop()
-        guard Permissions.screenRecording() else {
+        guard Permissions.canSee else {
+            Permissions.askToSee()
             status = "Allow Readingale under System Settings → Privacy & Security → Screen Recording, then quit and reopen it."
             return
         }
         // Ask now, but read the first page regardless; a refusal is explained when the turn fails.
         if source == .books && turnsPages { _ = Permissions.canControlBooks(ask: true) }
+        begin { try await self.run(source) }
+    }
+
+    /// Reads one sentence, to try out the voice.
+    func readAloud(_ text: String) {
+        stop()
+        begin {
+            self.failures = 2   // there is no next sentence to skip to, so report the first failure
+            try await self.speak([text])
+            return "That was its first sentence."
+        }
+    }
+
+    private func begin(_ work: @escaping () async throws -> String) {
         state = .reading
         place = Place()
         fellAsleep = false
@@ -114,7 +132,7 @@ final class Reader: ObservableObject {
         task = Task {
             var message = "Finished.", timerEnded = false
             do {
-                message = try await self.run(source)
+                message = try await work()
             } catch {
                 message = error.localizedDescription
                 if case ReaderError.sleepTimer = error { timerEnded = true }

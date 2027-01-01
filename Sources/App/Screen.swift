@@ -156,8 +156,26 @@ enum PageTurner {
 
 /// The two macOS permissions this app needs.
 enum Permissions {
-    static func screenRecording() -> Bool {
-        CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess()
+    static var canSee: Bool { CGPreflightScreenCaptureAccess() }
+
+    /// Adds Readingale to the Screen Recording list. macOS shows its own message the first time only.
+    static func askToSee() { CGRequestScreenCaptureAccess() }
+
+    /// Whether macOS has its own permission message on screen.
+    static var isAsking: Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.contains { $0[kCGWindowOwnerName as String] as? String == "universalAccessAuthWarn" }
+    }
+
+    /// Opens Privacy & Security, at one of its lists when given.
+    static func openSettings(_ list: String?) {
+        let page = "x-apple.systempreferences:com.apple.preference.security" + (list.map { "?" + $0 } ?? "")
+        NSWorkspace.shared.open(URL(string: page)!)
+    }
+
+    /// From macOS 27.3, control is given for chosen apps in a list of its own.
+    static var limitsControlToApps: Bool {
+        if #available(macOS 27.3, *) { return true } else { return false }
     }
 
     /// Whether we may control Books. From macOS 27.3 access can be limited to chosen apps,
@@ -170,12 +188,9 @@ enum Permissions {
     }
 
     static var controlHelp: String {
-        let pane: String
-        if #available(macOS 27.3, *) {
-            pane = "System & App Protection Override. Click +, add Readingale, pick Choose Apps and add Books"
-        } else {
-            pane = "Accessibility and turn on Readingale"
-        }
+        let pane = limitsControlToApps
+            ? "System & App Protection Override. Click +, add Readingale, pick Choose Apps and add Books"
+            : "Accessibility and turn on Readingale"
         return "Readingale can't turn pages yet. Open System Settings → Privacy & Security → \(pane). Then press Read again."
     }
 }

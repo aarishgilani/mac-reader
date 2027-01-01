@@ -7,6 +7,8 @@ DATA="$HOME/Library/Application Support/Readingale"
 
 [ "$(uname -m)" = arm64 ] || { echo "The natural voice needs an Apple silicon Mac."; exit 1; }
 mkdir -p "$DATA/model"
+# If Readingale was reopened part way, stop what the earlier download left running: two would spoil each other's files.
+pkill -f "$DATA/(setup/|model/|uv.zip)" && sleep 1 || true
 rm -f "$DATA/installed"
 
 matches() { echo "$2  $1" | shasum -a 256 -c - >/dev/null 2>&1; }

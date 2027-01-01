@@ -42,6 +42,7 @@ struct Bird: View {
     /// 0 is shut, 1 is wide open.
     var beak = 0.0
     var asleep = false
+    var width = Bird.width
 
     var body: some View {
         Canvas { context, size in
@@ -64,7 +65,7 @@ struct Bird: View {
                 context.fill(Art.eye(19), with: .color(.ink))
             }
         }
-        .frame(width: Self.width, height: Self.height)
+        .frame(width: width, height: width * 460 / 650)
         .accessibilityHidden(true)
     }
 
