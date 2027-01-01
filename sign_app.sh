@@ -17,6 +17,6 @@ security set-key-partition-list -S apple-tool:,apple: -s -k "$PASS" "$KEYCHAIN" 
 security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
 IDENTITY=$(security find-identity -p codesigning "$KEYCHAIN" | awk '/Readingale Signing/ {print $2; exit}')
 [ -n "$IDENTITY" ] || { echo "The signing certificate was not found."; exit 1; }
-codesign --force --sign "$IDENTITY" --keychain "$KEYCHAIN" --identifier ca.local.readingale "$APP"
+bash "$(dirname "$0")/codesign_all.sh" "$APP" --sign "$IDENTITY" --keychain "$KEYCHAIN"
 codesign --verify --deep --strict "$APP"
 codesign -d -r- "$APP" 2>/dev/null

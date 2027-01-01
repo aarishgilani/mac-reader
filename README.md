@@ -47,6 +47,12 @@ The neural voices are Kokoro-82M, in English. For other languages, pick an Apple
 downloaded in System Settings → Accessibility → Spoken Content → System Voice → Manage Voices
 (choose "Premium" or "Enhanced"), then reopen Readingale.
 
+## Updates
+
+Readingale looks at this repo's latest release once a day. When there is a new version, the button at the bottom of the
+menu says so, and installs it with [Sparkle](https://sparkle-project.org). Nothing is installed until you click it.
+Turn off **Check for updates every day** to stop it looking. A copy built from source is updated by running `install.sh` again.
+
 ## Remove
 
 Delete `~/Applications/Readingale.app` and `~/Library/Application Support/Readingale`.
@@ -65,6 +71,9 @@ git tags and is written into the app during the build.
 Releases are signed with a free, self-made certificate, so macOS can recognise an update as the same app and keep its
 permissions. `make_certificate.sh` makes it once, on your own Mac, and stores it in the repo's GitHub secrets. Keep the
 backup it leaves in `~/Documents/Readingale signing` private. It does not replace Apple's notarization.
+
+Updates are also signed with a key of their own, made once by `make_update_key.sh` and backed up in the same folder.
+Installed copies refuse an update without that signature. `Tests/test_update.sh` installs a real update to check all this.
 
 ## Code
 
