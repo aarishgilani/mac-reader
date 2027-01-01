@@ -24,37 +24,9 @@ h3{font-size:17px;margin:0 0 2px}
 p{margin:0}
 .band{padding:clamp(48px,6vw,88px) max(5vw,16px)}
 .in{max-width:1140px;margin:auto}
-.red{background:var(--red);color:#fff;padding-block:0}
-.red a:focus-visible{outline-color:#fff}
-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px;padding-block:14px}
-nav a{display:inline-flex;align-items:center;min-height:44px}
-nav b a{text-decoration:none;gap:8px;font:600 21px/1 var(--serif)}nav img{margin-left:-4px}
-nav span{display:flex;gap:24px}
-.lead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px 48px;padding-block:clamp(16px,3vw,32px) 40px}
-.lead h1{flex:1 1 420px}
-.lead div{flex:0 1 430px;display:grid;gap:16px;justify-items:start}
 .get{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:8px;background:#fff;color:var(--deep);font-weight:600;text-decoration:none}
 .get:hover{background:var(--mark)}
 small{font-size:15px}
-.book{background:var(--deep);border-radius:14px 14px 0 0;padding:16px 16px 0}
-.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));color:var(--ink);font:400 clamp(18px,1.7vw,21px)/1.65 var(--serif);border-radius:6px 6px 0 0;overflow:hidden}
-.pages>div{padding:clamp(28px,4vw,52px) clamp(20px,4.6vw,56px) clamp(32px,4.4vw,60px)}
-.pages>div:first-child{background:linear-gradient(90deg,#fff 84%,#e4dedc)}
-.pages>div:last-child{background:linear-gradient(270deg,#fff 88%,#ebe6e4);display:flex;flex-direction:column}
-.pages p{text-indent:1.4em}
-.pages .ch{text-indent:0;text-align:center;font-size:17px;margin-bottom:22px}
-.s{padding:3px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.s.on{background:var(--mark)}
-.play{margin-top:auto;padding-top:36px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;font:16px/1.4 system-ui,sans-serif}
-#play{flex:none;width:60px;height:60px;border:0;border-radius:50%;background:var(--red);color:#fff;cursor:pointer}
-#play:hover{background:var(--deep)}
-#play svg{display:block;margin:auto}
-.voices{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
-.voices legend{padding:0 0 6px;font-weight:600}
-.voices label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #a8938d;border-radius:22px;cursor:pointer}
-.voices input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.voices label:has(:checked){background:var(--ink);border-color:var(--ink);color:#fff}
-.voices label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center}
 .panel{display:grid;gap:14px;padding:20px;border-radius:14px;background:#f4f1f0;border:1px solid #d9cfcc;box-shadow:0 20px 44px #7d140e40;font-size:15px;line-height:1.4;max-width:380px;width:100%;justify-self:center}
 .panel i{font-style:normal;color:#5f4f4a}
@@ -74,30 +46,93 @@ li p+p{margin-top:8px}
 .end dl{margin:0;display:grid;gap:18px}.end dt{font-weight:600}.end dd{margin:0}
 .end .get{margin-top:24px}
 footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size:15px}
-@media(max-width:480px){nav{gap:4px 8px}nav b a{font-size:19px}nav img{width:36px;height:36px}nav span{gap:14px;font-size:15px}}
-@media(max-width:760px){.pages,.two{grid-template-columns:minmax(0,1fr)}.pages>div:first-child{background:#fff;padding-bottom:0}.pages>div:last-child{background:#fff;padding-top:0}.book{padding:10px 10px 0}}
+header{display:flex;flex-wrap:wrap;background:var(--red);color:#fff;overflow:hidden}
+.side{flex:1 1 460px;padding:26px clamp(20px,4.4vw,56px) 24px;display:flex;flex-direction:column;gap:22px}
+.side :focus-visible{outline-color:#fff}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px}nav a{line-height:44px}nav span{display:flex;gap:22px}.name{font:600 22px/44px var(--serif);text-decoration:none}
+h1{margin-top:auto;font-size:clamp(38px,4.3vw,60px);line-height:1.04;letter-spacing:-.015em}
+.lead{font-size:19px;max-width:27em}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+button{font:inherit;cursor:pointer}
+.hear{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 24px 0 20px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;font-weight:600}.hear:hover{background:var(--deep)}
+.wire{margin:auto 0 0;border:0;padding:0}.wire legend{padding:0 0 4px;font-weight:600}
+.wire>div{position:relative;display:flex;gap:20px}.wire>div::before{content:"";position:absolute;left:-60px;right:0;top:63px;height:4px;border-radius:2px;background:var(--deep)}
+.wire label{position:relative;width:96px;height:96px;text-align:center}.wire input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.wire .bird{width:78px;left:14px;top:11px;transition:transform .35s cubic-bezier(.3,.8,.4,1),opacity .25s}.wire label:hover .bird{transform:translateY(-4px)}
+.wire label:has(:checked) .bird{transform:translate(60px,-70px);opacity:0}
+.wire span{position:absolute;inset:auto 0 0;font-size:16px;line-height:1.4}.wire label:has(:checked) span{font-weight:600;text-decoration:underline 3px var(--mark);text-underline-offset:5px}
+.wire label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+#note{font-size:15px;min-height:1.5em;margin-top:-10px}
+.book{flex:1.25 1 560px;position:relative;min-height:820px;perspective:2200px;background:var(--deep);color:var(--ink)}
+.leaf{position:absolute;inset:0;background:#fff;padding:42px clamp(22px,5vw,76px) 0}
+.front{transform-origin:left;transition:transform 1s cubic-bezier(.45,.05,.3,1),visibility 0s;backface-visibility:hidden;box-shadow:inset 26px 0 30px -26px #7d140e66}
+.turned .front{transform:rotateY(-112deg);visibility:hidden;transition-delay:0s,1s}
+.back{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;padding-block:40px;background:#fff6d6}.back p{font-size:19px;max-width:24em}
+.book:not(.turned) .back{visibility:hidden;transition:visibility 0s 1s}
+.again{min-height:52px;padding:0 26px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:600}.again:hover{background:var(--deep)}
+.ch{text-align:center;font:17px/1.4 var(--serif);color:#6b5a54}
+.text{--gap:112px;position:relative;font:clamp(19px,1.95vw,25px)/1.55 var(--serif)}
+.gap{height:14px;transition:height .42s cubic-bezier(.4,0,.2,1)}.gap.on{height:var(--gap)}
+.s{border-radius:2px;padding:2px 0;transition:background .3s;-webkit-box-decoration-break:clone;box-decoration-break:clone}.s.on{background:var(--mark)}
+.bird{--open:0;position:absolute;left:0;top:0;pointer-events:none}.bird svg{display:block;width:100%;overflow:visible}
+.bu,.bl,.wg{transform-box:view-box;transition:transform .09s}.bu,.bl{transform-origin:764px 314px}.bu{transform:rotate(calc(34deg*(1 - var(--open))))}.bl{transform:rotate(calc(-26deg*(1 - var(--open))))}
+.wg{transform-origin:580px 480px}.fly .wg{animation:flap .16s ease-in-out infinite alternate}@keyframes flap{from{transform:rotate(18deg)}to{transform:rotate(78deg)}}
+.ey{transform-box:view-box;transform-origin:692px 292px;animation:blink 5.2s infinite}@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+.reader{width:142px;z-index:3}
+@media(max-width:1019px){.book{min-height:580px}.side{gap:20px}.wire{margin-top:16px}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.book{min-height:690px}.text{--gap:92px;font-size:18px}.reader{width:116px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band red"><div class="in">
-<nav aria-label="Main"><b><a href="#top"><img src="icon.png" alt="" width="40" height="40">Readingale</a></b><span><a href="#install">Install</a><a href="https://github.com/aarishgilani/mac-reader">Source code</a></span></nav>
-<div class="lead" id="top">
+<header id="top">
+<div class="side">
+<nav aria-label="Main"><a class="name" href="#top">Readingale</a><span><a href="#install">Install</a><a href="https://github.com/aarishgilani/mac-reader">Source code</a></span></nav>
 <h1>Have Apple Books read to you</h1>
-<div><p>Readingale is a Mac menu bar app. It reads the open page aloud in a natural voice, turns it, and carries on.</p>
-<a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/Readingale.dmg">Download for Mac</a>
-<small>macOS 14 or later. The natural voice needs Apple silicon. macOS blocks the first launch, so <a href="#install">follow the install steps</a>.</small></div>
+<p class="lead">Readingale is a Mac menu bar app. It reads the open page aloud in a natural voice, turns it, and carries on.</p>
+<div class="acts"><a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/Readingale.dmg">Download for Mac</a>
+<button class="hear" id="play" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path id="shape" d="M4 1l14 9-14 9z"/></svg><span id="label">Hear this page</span></button></div>
+<small>macOS 14 or later. The natural voice needs Apple silicon. macOS blocks the first launch, so <a href="#install">follow the install steps</a>.</small>
+<fieldset class="wire"><legend>Send another bird to read</legend><div>
+<label><input type="radio" name="voice" value="heart" checked><div class="bird " aria-hidden="true" style="--b:#ffd84d;--w:#e0a800;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+</g></svg></div><span>Heart</span></label>
+<label><input type="radio" name="voice" value="emma"><div class="bird " aria-hidden="true" style="--b:#ffab91;--w:#d9694c;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+</g></svg></div><span>Emma</span></label>
+<label><input type="radio" name="voice" value="michael"><div class="bird " aria-hidden="true" style="--b:#8cbcea;--w:#4580b8;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+</g></svg></div><span>Michael</span></label>
+</div></fieldset>
+<p id="note" role="status"></p>
 </div>
-<div class="book"><div class="pages">
-<div><p class="ch">Chapter 1</p>
-<p><span class="s on">It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</span></p>
-<p><span class="s">However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.</span></p></div>
-<div><p><span class="s">“My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?”</span></p>
-<p><span class="s">Mr. Bennet replied that he had not.</span></p>
-<div class="play"><button id="play" type="button" aria-label="Play this page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path id="shape" d="M5 2l13 8-13 8z"/></svg></button>
-<fieldset class="voices"><legend>Hear this page in the app’s own voice</legend>
-<label><input type="radio" name="voice" value="emma" checked>Emma</label><label><input type="radio" name="voice" value="heart">Heart</label><label><input type="radio" name="voice" value="michael">Michael</label></fieldset></div></div>
+<div class="book" id="book">
+<div class="leaf back" inert><h2>And that is the page turned</h2><p>In Apple Books it carries on with the next page, until the book ends, you stop it, or the sleep timer does.</p><button class="again" id="again" type="button">Read it again</button></div>
+<div class="leaf front"><p class="ch">Chapter 1</p>
+<div class="text" id="text">
+<div class="gap on"></div><p><span class="s on">It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</span></p>
+<div class="gap"></div><p><span class="s">However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.</span></p>
+<div class="gap"></div><p><span class="s">“My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?”</span></p>
+<div class="gap"></div><p><span class="s">Mr. Bennet replied that he had not.</span></p>
+<div class="bird reader" aria-hidden="true" style="--b:#ffd84d;--w:#e0a800;--k:#b3261e;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+</g></svg></div>
 </div></div>
-</div></header>
+</div>
+</header>
 
 <main>
 <section class="band"><div class="in two">
@@ -144,33 +179,82 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55;font-size
 </main>
 <script>
 {
-  // When each sentence starts, in seconds, for each recording.
-  const starts = {emma: [0, 6.78, 20.15, 26.14], heart: [0, 7.5, 22, 28.16], michael: [0, 8.14, 24.07, 31.02]};
-  // Show the install steps while the DMG downloads.
-  document.querySelectorAll('.get').forEach(link => link.addEventListener('click', () =>
-    setTimeout(() => document.getElementById('install').scrollIntoView(), 300)));
-  const audio = new Audio(), button = document.getElementById('play'), lines = [...document.querySelectorAll('.s')];
-  let voice = 'emma';
+  const starts = {heart: [0, 7.5, 22, 28.16, 30.48], emma: [0, 6.78, 20.15, 26.14, 28.5], michael: [0, 8.14, 24.07, 31.02, 33.62]};
+  // Loudness of each recording, one digit per 0.08 s, so the beak moves with the voice.
+  const loud = {"heart":"794561258303993750454056421110000016407989965636247524334175054133400009605885793145364100000019979578986431317778416744873313345543315365454006511462555565312100000003702661430378679503511048776775321446644055321100000061991192479363485052174233044456100396975414332210000004995699616542100000666165433455565322000005894793837883464166132564463100000059074986203416775254542100000",
+    "emma":"56562792058699136617863110000007340988899744329235527406423420006702665731547520000005995961589742021687533516622543577435346320781165254557232300000000541671320876940701167787522204864415764310000000339905566615682040362044075431008783650644412210000069679960539630000097418943135466385300000066769556841563058132623673000000095579983161699244455862000000",
+    "michael":"698381366201465266323432587101100000078317978456644333374342232610761310000019923455499303538920000000099976865579532301354442442234433242444565444243345100096315323444453212000000000961276203227982652029121244456652322435543305641101000000644792441696414276104016613331255321000791944314316961002000007963695652428820000018542554313544543421000000684459847257561243027942325424841120000029447299510413875343154575100000"};
+  const all = q => [...document.querySelectorAll(q)], get = id => document.getElementById(id);
+  const bird = document.querySelector('.reader'), book = get('book'), text = get('text');
+  const gaps = all('.gap'), lines = all('.s'), back = document.querySelector('.back'), front = document.querySelector('.front');
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), audio = new Audio();
+  let voice = document.querySelector('[name=voice]:checked').value, line = 0, step = 0, place, timer, flight;
   audio.preload = 'none';
-  audio.src = 'emma.mp3';
-  const mark = () => {
-    const now = starts[voice].findLastIndex(t => audio.currentTime >= t - 0.05);
-    lines.forEach((line, i) => line.classList.toggle('on', i === Math.max(now, 0)));
+  audio.src = voice + '.mp3';
+
+  const beak = open => bird.style.setProperty('--open', open);
+  // Feet stand 44.6% across the drawing and 68.9% of its width down.
+  const hop = (x, y, ms, lift) => {
+    const size = bird.offsetWidth, to = [x - size * 0.446, y - size * 0.689], from = place, at = ([a, b]) => `translate(${a}px,${b}px)`;
+    place = to;
+    bird.style.transform = at(to);
+    if (!from || !ms || still.matches || Math.hypot(from[0] - to[0], from[1] - to[1]) < 1) return;
+    bird.animate([{transform: at(from), easing: 'cubic-bezier(.2,.7,.5,1)'},
+      {transform: at([(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - lift]), easing: 'cubic-bezier(.5,0,.8,.3)'}, {transform: at(to)}], ms);
+    if (ms > 300) { bird.classList.add('fly'); clearTimeout(flight); flight = setTimeout(() => bird.classList.remove('fly'), ms); }
+  };
+  // Where the top of a sentence will be once its gap is open and the others are shut.
+  const open = () => parseFloat(getComputedStyle(text).getPropertyValue('--gap'));
+  const feet = i => gaps[0].offsetTop + open() + 4 + lines.slice(0, i).reduce((sum, s) => sum + 14 + s.parentNode.offsetHeight, 0);
+  const left = () => bird.offsetWidth * 0.44;
+  const show = (i, ms) => {
+    line = i; step = 0;
+    gaps.forEach((g, j) => g.classList.toggle('on', j === i));
+    lines.forEach((s, j) => s.classList.toggle('on', j === i));
+    hop(left(), feet(i), ms, 46);
   };
   const face = () => {
-    document.getElementById('shape').setAttribute('d', audio.paused ? 'M5 2l13 8-13 8z' : 'M3 1h5v18H3zM12 1h5v18h-5z');
-    button.setAttribute('aria-label', audio.paused ? 'Play this page' : 'Pause');
+    get('shape').setAttribute('d', audio.paused ? 'M4 1l14 9-14 9z' : 'M3 1h5v18H3zM12 1h5v18h-5z');
+    get('label').textContent = audio.paused ? 'Hear this page' : 'Pause';
   };
-  button.onclick = () => audio.paused ? audio.play().catch(face) : audio.pause();
-  audio.ontimeupdate = mark;
-  audio.onplay = audio.onpause = face;
-  audio.onended = () => { audio.currentTime = 0; face(); mark(); };
-  document.querySelectorAll('[name=voice]').forEach(input => input.onchange = () => {
+  const turn = over => { book.classList.toggle('turned', over); back.inert = !over; front.inert = over; };
+  const tick = () => {
+    const t = audio.currentTime, s = starts[voice], i = Math.max(0, s.slice(0, 4).findLastIndex(x => t >= x - 0.05));
+    if (i !== line) show(i, 620);
+    else {
+      const now = Math.floor((t - s[i]) / 1.3), part = Math.min(1, Math.max(0, (t - s[i]) / (s[i + 1] - s[i])));
+      if (now !== step) { step = now; hop(left() + (text.offsetWidth - bird.offsetWidth) * part, feet(i), 240, 12); }
+    }
+    beak(still.matches ? 0.6 : (+loud[voice][Math.floor(t / 0.08)] || 0) / 9);
+  };
+  const play = () => {
+    turn(false);
+    get('note').textContent = '';
+    audio.play().catch(error => {
+      if (error.name !== 'AbortError') get('note').textContent = 'The sample could not be played. Please try again.';
+    });
+  };
+  audio.onplay = () => { clearInterval(timer); timer = setInterval(tick, 80); face(); };
+  audio.onpause = () => { clearInterval(timer); beak(0); face(); };
+  audio.onended = () => {
+    hop(text.offsetWidth - left(), feet(3), 420, 40);
+    setTimeout(() => { if (audio.paused) turn(true); }, 500);
+    setTimeout(() => { if (audio.paused) { audio.currentTime = 0; show(0, 0); } }, 1700);
+  };
+  get('play').onclick = () => audio.paused ? play() : audio.pause();
+  get('again').onclick = () => { audio.currentTime = 0; show(0, 0); play(); get('play').focus(); };
+  all('[name=voice]').forEach(input => input.onchange = () => {
     voice = input.value;
+    const colours = input.parentNode.querySelector('.bird').style;
+    ['--b', '--w'].forEach(c => bird.style.setProperty(c, colours.getPropertyValue(c)));
     audio.src = voice + '.mp3';
-    mark();
-    audio.play().catch(face);
+    audio.currentTime = starts[voice][line];
+    play();
   });
+  new ResizeObserver(() => show(line, 0)).observe(text.parentNode);
+  document.fonts.ready.then(() => show(line, 0));
+  // Show the install steps while the DMG downloads.
+  all('.get').forEach(link => link.addEventListener('click', () => setTimeout(() => get('install').scrollIntoView(), 300)));
 }
 </script>
 </body>
