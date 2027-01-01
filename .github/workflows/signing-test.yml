@@ -1,0 +1,13 @@
+name: Signing test
+on:
+  push:
+    branches: [signing]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash Tests/test_signing.sh
