@@ -64,6 +64,7 @@ enum Screen {
         let config = SCStreamConfiguration()
         config.width = Int(target.window.frame.width * 2)
         config.height = Int(target.window.frame.height * 2)
+        config.scalesToFit = true   // otherwise a standard screen fills only a quarter of the picture
         config.showsCursor = false
         config.ignoreShadowsSingleWindow = true
         return try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
