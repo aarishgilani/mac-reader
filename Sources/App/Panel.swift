@@ -72,8 +72,14 @@ struct Panel: View {
             Toggle("Turn pages automatically", isOn: $reader.turnsPages)
 
             Divider()
-            Button("Quit Readingale") { NSApplication.shared.terminate(nil) }
-                .buttonStyle(.plain)
+            HStack {
+                Button("Quit Readingale") { NSApplication.shared.terminate(nil) }
+                    .buttonStyle(.plain)
+                Spacer()
+                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                    Text("Version \(version)").foregroundStyle(.secondary)
+                }
+            }
         }
         .tint(.cloth)
         .padding(16)
