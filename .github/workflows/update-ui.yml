@@ -1,0 +1,26 @@
+name: Update UI
+on:
+  push:
+    branches: [update-ui]
+permissions:
+  contents: read
+jobs:
+  ui:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash build_app.sh "$RUNNER_TEMP/app"
+      - run: |
+          mkdir -p "$RUNNER_TEMP/P.app/Contents/MacOS" "$RUNNER_TEMP/out"
+          cp Info.plist "$RUNNER_TEMP/P.app/Contents/"
+          /usr/libexec/PlistBuddy -c "Set CFBundleExecutable panel" "$RUNNER_TEMP/P.app/Contents/Info.plist"
+          swiftc -swift-version 5 -target arm64-apple-macos14.0 -F .sparkle -framework Sparkle -Xlinker -rpath -Xlinker "$PWD/.sparkle" Sources/Core/*.swift $(ls Sources/App/*.swift | grep -v ReadingaleApp) Tests/panel/main.swift -o "$RUNNER_TEMP/P.app/Contents/MacOS/panel"
+          "$RUNNER_TEMP/P.app/Contents/MacOS/panel" "$RUNNER_TEMP/out"
+          echo "PNG panel"; base64 -i "$RUNNER_TEMP/out/panel.png" | fold -w 20000; echo; echo "END"
+      - run: |
+          bash make_certificate.sh --local "$RUNNER_TEMP/keys"
+          export SIGNING_CERTIFICATE=$(base64 -i "$RUNNER_TEMP/keys/certificate.p12") SIGNING_PASSWORD=$(cat "$RUNNER_TEMP/keys/password.txt")
+          bash tmp/click.sh "$RUNNER_TEMP/good" good "$(cat update_key.pub)" full
+          bash tmp/click.sh "$RUNNER_TEMP/bad" bad "$(openssl rand -base64 32 | swift public_key.swift)" window
+      - run: bash Tests/test_update.sh

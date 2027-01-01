@@ -77,6 +77,7 @@ struct Panel: View {
             }
 
             Divider()
+            if updates.isAvailable { UpdateStatus(step: updates.step) }
             HStack {
                 Button("Quit Readingale") { NSApplication.shared.terminate(nil) }
                     .buttonStyle(.plain)
@@ -84,12 +85,49 @@ struct Panel: View {
                 if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                     Text("Version \(version)").foregroundStyle(.secondary)
                 }
-                if updates.isAvailable {
-                    Button(updates.waiting.map { "Update to \($0)" } ?? "Check now") { updates.check() }
+                if updates.isAvailable && !updates.step.isBusy {
+                    if case .available = updates.step {
+                        Button("Update") { updates.proceed() }.buttonStyle(.borderedProminent)
+                    } else {
+                        Button("Check now") { updates.proceed() }
+                    }
                 }
             }
         }
         .tint(.cloth)
         .padding(16)
+    }
+}
+
+/// Says what the updater is doing, and what to do when it fails.
+private struct UpdateStatus: View {
+    let step: Updates.Step
+
+    var body: some View {
+        switch step {
+        case .idle:
+            EmptyView()
+        case .checking:
+            ProgressView { Text("Checking for updates…") }.progressViewStyle(.linear)
+        case .upToDate:
+            Text("You have the latest version.")
+        case let .available(version, notes):
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Version \(version) is ready").fontWeight(.semibold)
+                if !notes.isEmpty {
+                    Text(notes).foregroundStyle(.secondary).lineLimit(6).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        case let .downloading(part):
+            ProgressView(value: part) { Text("Downloading the update…") }
+        case .installing:
+            ProgressView { Text("Installing. Readingale will reopen by itself…") }.progressViewStyle(.linear)
+        case let .failed(reason):
+            VStack(alignment: .leading, spacing: 4) {
+                Text("The update didn't work").fontWeight(.semibold)
+                Text(reason).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Link("Download it from the website", destination: URL(string: "https://aarishgilani.github.io/mac-reader/#install")!)
+            }
+        }
     }
 }
