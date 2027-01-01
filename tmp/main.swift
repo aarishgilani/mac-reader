@@ -59,16 +59,38 @@ func shot(_ n: String) { shell("screencapture -x /tmp/s.png; sips -s format jpeg
 func post(_ t: CGEventType, _ p: CGPoint) { CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .left)!.post(tap: .cghidEventTap) }
 func nap(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
 
+nonisolated func drag(_ birdID: Int, _ bookID: Int, _ rest: CGPoint, _ grab: CGPoint) -> [Double] {
+    var off: [Double] = []
+    post(.mouseMoved, grab); usleep(200_000); post(.leftMouseDown, grab); usleep(150_000)
+    var at = grab
+    for i in 0..<240 {
+        let t: Double = Double(i) / 240
+        let dx: Double = 260 * sin(t * Double.pi * 1.5), dy: Double = 90 * sin(t * Double.pi)
+        at = CGPoint(x: grab.x + dx, y: grab.y + dy)
+        post(.leftMouseDragged, at); usleep(8_000)
+        let all = windows()
+        if let b = all.first(where: { $0.id == birdID }), let w = all.first(where: { $0.id == bookID }) {
+            let ex: Double = b.box.minX - w.box.minX - rest.x, ey: Double = b.box.minY - w.box.minY - rest.y
+            off.append((ex * ex + ey * ey).squareRoot())
+        } else { off.append(-1) }
+        if i == 90 { shot("b3drag") }
+    }
+    post(.leftMouseUp, at)
+    return off
+}
+
 Task { @MainActor in
     print("can see \(Permissions.canSee)")
     let book = run("book"); await nap(3)
     let me = ProcessInfo.processInfo.processIdentifier
     func bird() -> Win? { windows().first { $0.pid == me && $0.layer == 0 } }
     func page() -> Win? { windows().first { $0.pid == book.processIdentifier && $0.layer == 0 } }
-    func offset(_ s: String, _ p: Int = 0) -> (CGFloat, CGFloat, CGFloat)? {   // feet minus the real first letter
+    func offset(_ s: String, _ p: Int = 0) -> (Double, Double, Double)? {   // feet minus the real first letter
         guard let b = bird(), let w = page(), let i = pages[p].firstIndex(of: s), let d = try? Data(contentsOf: URL(fileURLWithPath: truth)),
               let t = try? JSONDecoder().decode([[Double]].self, from: d), i < t.count else { return nil }
-        return (b.box.minX + b.box.width * 0.446 - w.box.minX - t[i][0], b.box.minY + b.box.width * 0.689 - w.box.minY - t[i][1], t[i][2])
+        let x: Double = b.box.minX + b.box.width * 0.446 - w.box.minX
+        let y: Double = b.box.minY + b.box.width * 0.689 - w.box.minY
+        return (x - t[i][0], y - t[i][1], t[i][2])
     }
     let reader = Reader(); reader.birdOnPage = false; reader.speed = 1.6
     print("voice \(reader.voice?.name ?? "none")")
@@ -92,16 +114,7 @@ Task { @MainActor in
     // a real drag with the mouse
     if let b = bird(), let w = page() {
         let rest = CGPoint(x: b.box.minX - w.box.minX, y: b.box.minY - w.box.minY), grab = CGPoint(x: w.box.midX + 120, y: w.box.minY + 12)
-        let result: [Double] = await Task.detached {
-            var off: [Double] = []; post(.mouseMoved, grab); usleep(200_000); post(.leftMouseDown, grab); usleep(150_000)
-            var at = grab
-            for i in 0..<240 {
-                let t = Double(i) / 240; at = CGPoint(x: grab.x + 260 * sin(t * .pi * 1.5), y: grab.y + 90 * sin(t * .pi)); post(.leftMouseDragged, at); usleep(8_000)
-                let all = windows(); if let b = all.first(where: { $0.id == b.id }), let w = all.first(where: { $0.id == w.id }) { off.append(hypot(b.box.minX - w.box.minX - rest.x, b.box.minY - w.box.minY - rest.y)) } else { off.append(-1) }
-                if i == 90 { shot("b3drag") }
-            }
-            post(.leftMouseUp, at); return off
-        }.value
+        let result = await Task.detached { drag(b.id, w.id, rest, grab) }.value
         let good = result.filter { $0 >= 0 }.sorted()
         await nap(0.5)
         let end = page()!, e = offset(paused)
