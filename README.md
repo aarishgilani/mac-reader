@@ -50,7 +50,7 @@ downloaded in System Settings → Accessibility → Spoken Content → System Vo
 ## Updates
 
 Readingale looks at this repo's latest release once a day. When there is a new version, the button at the bottom of the
-menu says so, and installs it with [Sparkle](https://sparkle-project.org). Nothing is installed until you click it.
+menu says so, and installs it with [Sparkle](https://sparkle-project.org). Every step, and any error, shows in the menu.
 Turn off **Check for updates every day** to stop it looking. A copy built from source is updated by running `install.sh` again.
 
 ## Remove

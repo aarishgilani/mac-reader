@@ -46,5 +46,17 @@ MainActor.assumeIsolated {
             }
         }
     }.padding(12).background(Color(white: 0.85)))
-    draw("panel", Panel(reader: Reader(), updates: Updates()).background(Color(nsColor: .windowBackgroundColor)))
+    let steps: [Updates.Step] = [
+        .checking, .upToDate, .available(version: "1.7.0", notes: "• Let the bird sing louder\n• Read faster in long chapters"),
+        .downloading(0.4), .installing, .failed("An error occurred while downloading the update. Please try again later."),
+    ]
+    draw("panel", HStack(alignment: .top, spacing: 12) {
+        ForEach(0..<3) { column in
+            VStack(spacing: 12) {
+                ForEach([column, column + 3], id: \.self) { index in
+                    Panel(reader: Reader(), updates: Updates(showing: steps[index])).background(Color(nsColor: .windowBackgroundColor))
+                }
+            }
+        }
+    }.padding(12).background(Color(white: 0.85)))
 }
