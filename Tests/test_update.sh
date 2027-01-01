@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 WORK=$(mktemp -d)
 WORK=$(cd "$WORK" && pwd -P)
 SERVER=
-trap 'pkill -f "$WORK" || true; [ -z "$SERVER" ] || kill $SERVER; rm -rf "$WORK"' EXIT
+trap 'pkill -f "$WORK" || true; [ -z "$SERVER" ] || kill $SERVER 2>/dev/null || true; rm -rf "$WORK"' EXIT
 fail() { echo "FAILED: $1"; exit 1; }
 APP="$WORK/installed/Readingale.app"
 version() { /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist"; }

@@ -5,17 +5,12 @@ on:
 permissions:
   contents: read
 jobs:
-  update:
-    runs-on: macos-15
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - run: bash Tests/test_update.sh
   rest:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      - run: bash Tests/test_update.sh
       - run: bash Tests/test_signing.sh
       - run: |
           bash build_app.sh "$RUNNER_TEMP/app" arm64 x86_64; codesign --verify --deep --strict "$RUNNER_TEMP/app/Readingale.app"; du -sh "$RUNNER_TEMP/app"
