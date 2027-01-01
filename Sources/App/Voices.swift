@@ -32,6 +32,8 @@ protocol SpeechEngine: AnyObject {
     func pause()
     func resume()
     func stop()
+    /// How loud the voice is now, 0 to 1.
+    func loudness(at time: Date) -> Double
 }
 
 /// Apple's built-in voices.
@@ -65,6 +67,13 @@ final class SystemSpeech: NSObject, SpeechEngine, AVSpeechSynthesizerDelegate {
     func stop() {
         synthesizer.stopSpeaking(at: .immediate)
         done()
+    }
+
+    /// Apple's voices do not report their level, so this only looks like talking.
+    func loudness(at time: Date) -> Double {
+        guard synthesizer.isSpeaking && !synthesizer.isPaused else { return 0 }
+        let t = time.timeIntervalSinceReferenceDate
+        return min(max(sin(t * 17) * 0.5 + sin(t * 7.3) * 0.4 + 0.3, 0), 1)
     }
 
     private func done() {
@@ -115,6 +124,7 @@ final class NeuralSpeech: NSObject, SpeechEngine, AVAudioPlayerDelegate {
         try Task.checkCancellation()
         let player = try AVAudioPlayer(data: data)
         player.delegate = self
+        player.isMeteringEnabled = true
         self.player = player
         await withCheckedContinuation { continuation in
             waiting = continuation
@@ -133,6 +143,13 @@ final class NeuralSpeech: NSObject, SpeechEngine, AVAudioPlayerDelegate {
         send(["clear": true])
         failRequests(CancellationError())
         done()
+    }
+
+    func loudness(at time: Date) -> Double {
+        guard let player, player.isPlaying else { return 0 }
+        player.updateMeters()
+        // Speech runs from about -40 dB in the gaps to -15 dB at its loudest.
+        return min(max((Double(player.averagePower(forChannel: 0)) + 40) / 25, 0), 1)
     }
 
     private func done() {

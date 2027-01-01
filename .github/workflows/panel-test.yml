@@ -1,0 +1,17 @@
+name: Panel test
+on:
+  push:
+    branches: [panel-bird]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          bash build_app.sh "$RUNNER_TEMP/app"
+          swiftc -swift-version 5 -target arm64-apple-macos14.0 Sources/Core/*.swift $(ls Sources/App/*.swift | grep -v ReadingaleApp) Tests/panel/main.swift -o "$RUNNER_TEMP/panel"
+          mkdir "$RUNNER_TEMP/out"; "$RUNNER_TEMP/panel" "$RUNNER_TEMP/out"
+          for f in stages panel; do echo "PNG $f"; base64 -i "$RUNNER_TEMP/out/$f.png" | fold -w 20000; echo; echo "END"; done

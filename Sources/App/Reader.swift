@@ -10,6 +10,10 @@ final class Reader: ObservableObject {
     @Published private(set) var state = State.idle
     @Published private(set) var status = "Open a book, then press Read."
     @Published private(set) var sentence = ""
+    @Published private(set) var place = Place()
+    @Published private(set) var pagesTurned = 0
+    /// True from when the sleep timer ends until the panel has been looked at.
+    @Published private(set) var fellAsleep = false
     @Published var voiceID: String { didSet { UserDefaults.standard.set(voiceID, forKey: "voice") } }
     @Published var speed: Double { didSet { UserDefaults.standard.set(speed, forKey: "speed") } }
     /// Seconds of silence between sentences.
@@ -68,8 +72,23 @@ final class Reader: ObservableObject {
         }
     }
 
-    private var voice: Voice? { voices.first { $0.id == voiceID } }
+    var voice: Voice? { voices.first { $0.id == voiceID } }
     private func engine(for voice: Voice) -> SpeechEngine { voice.engine == .neural ? neural : system }
+
+    var mood: Mood {
+        switch state {
+        case .reading: return .reading
+        case .paused: return .paused
+        case .idle: return fellAsleep ? .asleep : .ready
+        }
+    }
+
+    /// How loud the voice is now, 0 to 1, for the bird's beak.
+    func loudness(at time: Date) -> Double {
+        voice.map { engine(for: $0).loudness(at: time) } ?? 0
+    }
+
+    func wake() { fellAsleep = false }
 
     // MARK: Controls
 
@@ -82,6 +101,8 @@ final class Reader: ObservableObject {
         // Ask now, but read the first page regardless; a refusal is explained when the turn fails.
         if source == .books && turnsPages { _ = Permissions.canControlBooks(ask: true) }
         state = .reading
+        place = Place()
+        fellAsleep = false
         failures = 0
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled],
                                                          reason: "Reading aloud")
@@ -91,14 +112,18 @@ final class Reader: ObservableObject {
             }
         }
         task = Task {
-            var message = "Finished."
+            var message = "Finished.", timerEnded = false
             do {
                 message = try await self.run(source)
             } catch {
                 message = error.localizedDescription
+                if case ReaderError.sleepTimer = error { timerEnded = true }
             }
             // After stop(), a newer session may already own the state.
-            if !Task.isCancelled { self.finish(message) }
+            if !Task.isCancelled {
+                self.finish(message)
+                self.fellAsleep = timerEnded
+            }
         }
     }
 
@@ -178,6 +203,8 @@ final class Reader: ObservableObject {
                     : "Reached the last page."
             }
             page = next
+            place = Place()
+            pagesTurned += 1
         }
     }
 
@@ -191,6 +218,7 @@ final class Reader: ObservableObject {
                 engine.prefetch(upcoming, voice: voice, speed: speed)
             }
             sentence = text
+            place = Place(index: index, count: sentences.count)
             do {
                 try await engine.speak(text, voice: voice, speed: speed)
                 failures = 0
