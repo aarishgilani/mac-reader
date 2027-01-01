@@ -8,8 +8,11 @@
 <meta property="og:title" content="How we designed Readingale">
 <meta property="og:description" content="A pause after Mr., a bird that keeps your place, and what we left out.">
 <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<meta property="og:image" content="https://aarishgilani.github.io/mac-reader/preview.png">
+<meta property="og:image:alt" content="A yellow bird standing on the page of an open book, beside the words: Have Apple Books read to you">
+<meta name="twitter:card" content="summary_large_image">
 <style>
+@font-face{font-family:Literata;src:url(fonts/literata.woff2) format('woff2');font-weight:400 600;font-display:swap}
 :root{color-scheme:light;--red:#b3261e;--deep:#7d140e;--ink:#231815;--mark:#ffd84d;--night:#2b1230;--serif:Literata,Georgia,serif;--x:max(20px,min(8vw,calc(50vw - 540px)))}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
@@ -162,8 +165,8 @@ mark{background:var(--mark);color:inherit;padding:2px 0;-webkit-box-decoration-b
 <div><dt>The bird stays asleep</dt><dd>It nods off in the menu bar too, until you open the menu and see why the reading stopped.</dd></div></dl></section>
 
 <section data-step><h2>What still isn’t good enough</h2>
-<p>Installing it. Readingale isn’t notarized by Apple, so macOS blocks the first launch. Then it asks for two permissions, and the natural voice is a 350 MB download. We wrote <a href="./#install">every step down</a>, but instructions are a patch, not a design.</p>
-<p>That’s the part we want to work on next: a first launch that explains itself. At least it only happens once. New versions now install from inside the app.</p></section>
+<p>Installing it. Readingale isn’t notarized by Apple, so macOS blocks the first launch and you have to <a href="./#install">let it through by hand</a>.</p>
+<p>What comes next used to be a list of instructions: two permissions and a 350 MB voice. Now the bird walks you through them. Each step moves it one perch along a wire, and a first sentence fills in as the voice arrives. When it’s ready, the bird reads you that sentence. Later versions install from inside the app.</p></section>
 
 <section class="end"><h2>Now let it read you something</h2>
 <div class="acts ui"><a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/Readingale.dmg">Download for Mac</a><a href="./">Hear a page first</a></div>

@@ -1,0 +1,30 @@
+name: Report a problem
+description: Something in Readingale didn't work
+body:
+  - type: markdown
+    attributes:
+      value: Everyone can see this report, so leave out anything private and any long passages from a book.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did Readingale say or do instead?
+    validations: {required: true}
+  - type: input
+    id: book
+    attributes:
+      label: Which book, and where in it?
+      description: Only if the problem is with one book. A picture of the page helps if the book allows it.
+  - type: input
+    id: version
+    attributes: {label: Readingale version, description: At the bottom of the menu.}
+    validations: {required: true}
+  - type: input
+    id: macos
+    attributes: {label: macOS version, description: "Apple menu, About This Mac."}
+    validations: {required: true}
+  - type: dropdown
+    id: chip
+    attributes:
+      label: Which kind of Mac?
+      options: [Apple silicon (M1 or later), Intel, Not sure]

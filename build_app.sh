@@ -29,4 +29,6 @@ ditto .sparkle/Sparkle.framework "$APP/Contents/Frameworks/Sparkle.framework"
 for extra in XPCServices Headers PrivateHeaders Modules; do
     rm -rf "$APP/Contents/Frameworks/Sparkle.framework/$extra" "$APP/Contents/Frameworks/Sparkle.framework/Versions/B/$extra"
 done
+cp LICENSE NOTICES.md "$APP/Contents/Resources/"
+cp .sparkle/LICENSE "$APP/Contents/Resources/Sparkle-LICENSE.txt"
 bash codesign_all.sh "$APP" --sign -

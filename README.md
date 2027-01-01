@@ -14,9 +14,9 @@ Download it from [the website](https://aarishgilani.github.io/mac-reader/), or b
 macOS blocks the first launch of the downloaded app. Click **Done**, then **Open Anyway** in System Settings →
 Privacy & Security. The website has [every install step](https://aarishgilani.github.io/mac-reader/#install).
 
-The first run asks for two permissions in System Settings → Privacy & Security:
+A welcome window then takes you through two permissions in System Settings → Privacy & Security, and the voice download:
 
-- **Screen Recording**, to see the page. Quit and reopen Readingale after allowing it.
+- **Screen Recording**, to see the page. Readingale has to reopen after you allow it; the window does that for you.
 - **Control of Books**, to turn the page.
   - macOS 27.3 or later: open **System & App Protection Override**, click **+**, add Readingale,
     pick **Choose Apps** (not the whole-Mac option) and add Books.
@@ -55,7 +55,22 @@ Turn off **Check for updates every day** to stop it looking. A copy built from s
 
 ## Remove
 
-Delete `~/Applications/Readingale.app` and `~/Library/Application Support/Readingale`.
+Quit Readingale, then delete:
+
+- `Readingale.app`, from Applications, or from `~/Applications` if you built it from source
+- `~/Library/Application Support/Readingale`, which holds the natural voice
+- `~/.local/share/uv` and `~/.cache/uv`, left by the voice's installer, unless you use [uv](https://github.com/astral-sh/uv) yourself
+
+Then remove Readingale from the two lists in System Settings → Privacy & Security.
+
+## Privacy
+
+Readingale has no accounts, adverts or tracking. [What it stores and when it goes online](https://aarishgilani.github.io/mac-reader/privacy.html).
+
+## Licence
+
+[GPL 3.0](LICENSE). You may use, change and share it; if you share a changed version, share its source under the same licence.
+[Other people's work it uses](NOTICES.md).
 
 ## Release
 
@@ -77,7 +92,7 @@ Installed copies refuse an update without that signature. `Tests/test_update.sh`
 
 ## Code
 
-- `Tests/panel`: draws the panel and the menu bar birds to PNG files, to check how they look without reading a book.
+- `Tests/panel`: draws the panel, the first-launch window and the menu bar birds to PNG files, to check how they look without reading a book.
 - `Sources/Core`: page layout, sentences, page-change detection. No Apple frameworks.
 - `Sources/App`: screen capture, speech, menu.
 - `voice/voice_server.py`: the neural voice helper.
