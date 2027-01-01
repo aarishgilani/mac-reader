@@ -46,5 +46,5 @@ MainActor.assumeIsolated {
             }
         }
     }.padding(12).background(Color(white: 0.85)))
-    draw("panel", Panel(reader: Reader()).background(Color(nsColor: .windowBackgroundColor)))
+    draw("panel", Panel(reader: Reader(), updates: Updates()).background(Color(nsColor: .windowBackgroundColor)))
 }

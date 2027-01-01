@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Panel: View {
     @ObservedObject var reader: Reader
+    @ObservedObject var updates: Updates
 
     var body: some View {
         VStack(spacing: 0) {
@@ -71,6 +72,10 @@ struct Panel: View {
             .help("Stops at the end of a sentence when the time is up")
             Toggle("Turn pages automatically", isOn: $reader.turnsPages)
 
+            if updates.isAvailable {
+                Toggle("Check for updates every day", isOn: $updates.checksAutomatically)
+            }
+
             Divider()
             HStack {
                 Button("Quit Readingale") { NSApplication.shared.terminate(nil) }
@@ -78,6 +83,9 @@ struct Panel: View {
                 Spacer()
                 if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
                     Text("Version \(version)").foregroundStyle(.secondary)
+                }
+                if updates.isAvailable {
+                    Button(updates.waiting.map { "Update to \($0)" } ?? "Check now") { updates.check() }
                 }
             }
         }
