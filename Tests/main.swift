@@ -82,5 +82,8 @@ check([timer.minutesLeft, timer.isUp ? 1 : 0], [0, 1], "sleep timer ends")
 timer.minutes = 30
 check([timer.minutesLeft, timer.isUp ? 1 : 0], [30, 0], "sleep timer can be extended")
 
+check(["Getting ready: 50%", "Setting up the voice engine...", "Downloading voices: 100%", "Downloading the voice model: 50%", "curl: error"]
+        .map { VoiceProgress.part($0).map { Int(($0 * 1000).rounded()) } }, [25, 50, 200, 600, nil], "how much of the voice has arrived")
+
 print(failures == 0 ? "All passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

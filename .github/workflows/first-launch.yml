@@ -1,0 +1,23 @@
+name: First launch check
+on: {push: {branches: [first-launch], paths: ["Sources/**", "Tests/**", "tmp/**", ".github/workflows/first-launch.yml"]}}
+permissions: {contents: read}
+jobs:
+  ui:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: swiftc Sources/Core/*.swift Tests/main.swift -o "$RUNNER_TEMP/tests" && "$RUNNER_TEMP/tests" | tail -4
+      - run: swiftc tmp/click.swift -o "$RUNNER_TEMP/click" && bash build_app.sh /Applications
+      - run: |
+          mkdir -p "$RUNNER_TEMP/P.app/Contents/MacOS" "$RUNNER_TEMP/out"
+          cp Info.plist "$RUNNER_TEMP/P.app/Contents/"
+          /usr/libexec/PlistBuddy -c "Set CFBundleExecutable panel" "$RUNNER_TEMP/P.app/Contents/Info.plist"
+          swiftc -swift-version 5 -target arm64-apple-macos14.0 -F .sparkle -framework Sparkle -Xlinker -rpath -Xlinker "$PWD/.sparkle" Sources/Core/*.swift $(ls Sources/App/*.swift | grep -v ReadingaleApp) Tests/panel/main.swift -o "$RUNNER_TEMP/P.app/Contents/MacOS/panel"
+          "$RUNNER_TEMP/P.app/Contents/MacOS/panel" "$RUNNER_TEMP/out"
+          for n in panel setup; do echo "PNG $n"; base64 -i "$RUNNER_TEMP/out/$n.png" | fold -w 20000; echo; echo "END"; done
+      - if: success() || failure()
+        run: |
+          bash make_certificate.sh --local "$RUNNER_TEMP/keys"
+          export SIGNING_CERTIFICATE=$(base64 -i "$RUNNER_TEMP/keys/certificate.p12") SIGNING_PASSWORD=$(cat "$RUNNER_TEMP/keys/password.txt")
+          bash tmp/first.sh

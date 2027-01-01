@@ -3,6 +3,7 @@ import SwiftUI
 struct Panel: View {
     @ObservedObject var reader: Reader
     @ObservedObject var updates: Updates
+    @ObservedObject var setup: Setup
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,6 +28,9 @@ struct Panel: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if !setup.isFinished {
+                Button("Finish setting up") { setup.open() }
+            }
             HStack {
                 if reader.state == .idle {
                     Button("Read Apple Books") { reader.start(.books) }
@@ -79,12 +83,8 @@ struct Panel: View {
             Divider()
             if updates.isAvailable { UpdateStatus(step: updates.step) }
             HStack {
-                Button("Quit Readingale") { NSApplication.shared.terminate(nil) }
-                    .buttonStyle(.plain)
+                Text("Version \(Self.version)").foregroundStyle(.secondary)
                 Spacer()
-                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                    Text("Version \(version)").foregroundStyle(.secondary)
-                }
                 if updates.isAvailable && !updates.step.isBusy {
                     if case .available = updates.step {
                         Button("Update") { updates.proceed() }.buttonStyle(.borderedProminent)
@@ -93,9 +93,25 @@ struct Panel: View {
                     }
                 }
             }
+            HStack {
+                Link("Report a problem", destination: Self.report)
+                Spacer()
+                Button("Quit Readingale") { NSApplication.shared.terminate(nil) }
+                    .buttonStyle(.plain)
+            }
         }
         .tint(.cloth)
         .padding(16)
+    }
+
+    private static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    /// A form on GitHub, with the versions filled in for the reader to check before sending.
+    private static var report: URL {
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        var page = URLComponents(string: "https://github.com/aarishgilani/mac-reader/issues/new")!
+        page.queryItems = [URLQueryItem(name: "template", value: "problem.yml"), URLQueryItem(name: "version", value: version),
+                           URLQueryItem(name: "macos", value: "\(system.majorVersion).\(system.minorVersion).\(system.patchVersion)")]
+        return page.url!
     }
 }
 
