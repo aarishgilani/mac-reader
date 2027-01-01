@@ -75,8 +75,8 @@ struct Bird: View {
     }
     @MainActor static let menuBarReading = glyph(width: 870) { context in
         fill(Path(svg: "M750 276L872 226L764 316ZM764 320L856 356L750 362Z"), in: context)
-        awake(in: context)
         stroke(Path(svg: "M918 232C947 273 947 315 918 356M984 186C1036 258 1036 330 984 402"), 34, in: context)
+        awake(in: context)
     }
     @MainActor static let menuBarAsleep = glyph(width: 870) { context in
         fill(Path(svg: "M1000 226C950 204 885 240 885 308C885 400 1030 440 1074 360C1000 370 960 290 1000 226Z"), in: context)
@@ -87,6 +87,7 @@ struct Bird: View {
         stroke(Art.closedEye, 24, in: context)
     }
 
+    /// Draw this last: it cuts out the eye, and would cut out anything after it too.
     private static func awake(in context: CGContext) {
         fill(Art.body, in: context)
         stroke(Art.legs, 36, in: context)

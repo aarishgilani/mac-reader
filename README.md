@@ -32,6 +32,9 @@ desktop and not minimised. If Books ignores the key while in the background, Rea
 
 **Read front window** reads whatever window is in front, once, without turning pages.
 
+The bird stands on the page in the menu and steps right with each sentence, so its place is your place. Each neural voice
+has its own colour. In the menu bar it opens its beak while reading and nods off when the sleep timer ends.
+
 **Speed** sets how fast the voice talks. **Pause** sets the silence between sentences, from 0 to 1 second.
 Both apply from the next sentence.
 
@@ -51,7 +54,7 @@ Delete `~/Applications/Readingale.app` and `~/Library/Application Support/Readin
 ## Release
 
 Push a change to the app to `main`. GitHub Actions tests it, builds `Readingale.dmg` and publishes the next
-patch release, such as `v1.4.1` after `v1.4.0`. The website in `docs/` always links to the latest release.
+patch release, such as `v1.5.1` after `v1.5.0`. The website in `docs/` always links to the latest release.
 
 For a minor or major release, run **Build and release** from the Actions tab and choose which part to raise,
 or set a higher version in `Info.plist`. Otherwise leave that version alone: the released number comes from the
@@ -65,6 +68,7 @@ backup it leaves in `~/Documents/Readingale signing` private. It does not replac
 
 ## Code
 
+- `Tests/panel`: draws the panel and the menu bar birds to PNG files, to check how they look without reading a book.
 - `Sources/Core`: page layout, sentences, page-change detection. No Apple frameworks.
 - `Sources/App`: screen capture, speech, menu.
 - `voice/voice_server.py`: the neural voice helper.
