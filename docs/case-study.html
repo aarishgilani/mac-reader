@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How we designed Readingale</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The thinking behind Readingale: a pause after Mr., a bird that keeps your place, and what we left out.">
+<meta property="og:title" content="How we designed Readingale">
+<meta property="og:description" content="A pause after Mr., a bird that keeps your place, and what we left out.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light;--red:#b3261e;--deep:#7d140e;--ink:#231815;--mark:#ffd84d;--night:#2b1230;--serif:Literata,Georgia,serif;--x:max(20px,min(8vw,calc(50vw - 540px)))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:#fff;color:var(--ink);font:19px/1.6 var(--serif);overflow-x:clip}
+h1,h2,h3,p,figure,ul,dl,dd{margin:0;padding:0}
+h1,h2{font-weight:600;line-height:1.06;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(42px,7vw,92px);max-width:9em}
+h2{font-size:clamp(32px,4.4vw,56px);max-width:13em}
+h3{font-size:22px;line-height:1.3}
+p{max-width:34em;text-wrap:pretty}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+nav,figcaption,small,.ui{font-family:system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5}
+.top,.night,.end{color:#fff}.top :focus-visible,.night :focus-visible,.end :focus-visible{outline-color:#fff}
+.top{background:var(--red);padding:20px var(--x) clamp(40px,7vw,90px)}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px}nav a{line-height:44px}nav a:first-child{font:600 22px/44px var(--serif);text-decoration:none}
+.top h1{margin-top:clamp(40px,8vw,110px)}.top p{margin-top:24px;font-size:clamp(20px,2vw,24px);line-height:1.5}
+.perch{position:sticky;top:0;z-index:5;height:54px;background:var(--red);border-bottom:4px solid var(--deep);overflow:clip;overflow-clip-margin:20px}
+.perch .bird{width:62px;top:auto;bottom:-20px;left:0}
+section{padding:clamp(56px,8vw,112px) var(--x)}
+section>p,section>h2+*{margin-top:22px}
+.yellow{background:var(--mark)}
+.demos{display:grid;gap:36px;margin-top:44px}
+.demo figcaption{display:flex;align-items:center;gap:16px}
+.demo button{flex:none;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--red);color:#fff;cursor:pointer}.demo button:hover{background:var(--deep)}
+.wave{position:relative;height:150px;margin-top:6px}
+.bars{position:absolute;left:0;bottom:0;height:64px;display:flex;align-items:flex-end;gap:1px;border-bottom:3px solid var(--ink)}
+.bars i{flex:1;height:calc(var(--h)/9*100%);background:var(--deep)}.bars .gap{height:100%;background:#fff;box-shadow:0 0 0 1px #fff}
+.key{display:flex;align-items:center;gap:10px;margin-top:20px}.key::before{content:"";width:22px;height:22px;background:#fff}
+.spread{display:grid;grid-template-columns:1fr 1fr;max-width:900px;margin-top:44px!important;background:var(--deep);padding:14px 14px 0;border-radius:10px 10px 0 0;color:var(--ink)}
+.spread p{background:linear-gradient(90deg,#fff 86%,#e4dedc);padding:clamp(18px,4vw,44px) clamp(14px,3.6vw,40px);font-size:clamp(15px,1.7vw,20px);text-wrap:wrap}.spread p+p{background:linear-gradient(270deg,#fff 88%,#ebe6e4)}
+.spread small{display:block;text-align:center;margin-top:24px;color:#6b5a54;text-decoration:line-through}
+mark{background:var(--mark);color:inherit;padding:2px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ways{display:grid;grid-template-columns:2fr 1fr;gap:28px;margin-top:44px!important}.ways figure:first-child{grid-row:span 2}
+.ways img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 0 0 1px #23181526}.ways figcaption{margin-top:12px;max-width:34em}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px!important;list-style:none}
+.rules .pose{position:relative;height:112px;margin-bottom:20px;border-bottom:4px solid var(--deep)}.rules .pose .bird{width:150px;top:9px;left:0}.rules h3,.rules p{padding-right:28px}
+.rules p{margin-top:6px;font-size:18px}
+.red{background:var(--red);color:#fff}.red :focus-visible{outline-color:#fff}
+.cut{max-width:860px;margin-top:40px!important}.cut div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 32px;padding:20px 0;border-top:1px solid #23181540}.cut dt{font-weight:600}
+.night{background:var(--night);position:relative;overflow:hidden}
+.night .cut div{border-color:#ffffff40}.night .sleeper{width:clamp(170px,24vw,330px);left:auto;right:var(--x);top:clamp(40px,7vw,96px)}
+.moon{position:absolute;right:calc(var(--x) - 10px);top:44px;width:54px;height:54px;border-radius:50%;box-shadow:inset -14px -6px 0 0 #fff6d6}
+.end{background:var(--deep)}.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:30px!important}
+.get{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:8px;background:#fff;color:var(--deep);font-weight:600;text-decoration:none}.get:hover{background:var(--mark)}
+.end small{display:block;margin-top:56px;padding-top:20px;border-top:1px solid #ffffff55}
+.bird{--open:0;position:absolute;left:0;top:0;pointer-events:none}.bird svg{display:block;width:100%;overflow:visible}
+.bu,.bl{transform-box:view-box;transform-origin:764px 314px;transition:transform .09s}.bu{transform:rotate(calc(34deg*(1 - var(--open))))}.bl{transform:rotate(calc(-26deg*(1 - var(--open))))}
+.sl{display:none}.asleep .sl{display:block}.asleep .aw,.asleep .lg{display:none}
+.ey{transform-box:view-box;transform-origin:692px 292px;animation:blink 5.2s infinite}@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+.walker{width:112px;top:10px}
+@media(max-width:760px){body{font-size:18px}.ways,.rules{grid-template-columns:1fr}.rules{gap:36px}.cut div{grid-template-columns:1fr}.night{padding-top:210px}.night .sleeper{top:60px;right:auto;left:var(--x)}.moon{top:48px;right:20%}.spread{margin-inline:-8px}.wave{margin-left:14px;height:120px}.walker{width:76px;top:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><nav aria-label="Main" class="ui"><a href="./">Readingale</a><a href="./#install">Install</a></nav>
+<h1>A bird that keeps your place</h1>
+<p>Readingale reads Apple Books aloud on a Mac and turns the pages. This is how we decided what it should sound like, what it should look like, and what to leave out.</p></header>
+<div class="perch" aria-hidden="true"><div class="bird guide" aria-hidden="true" style="--b:#ffd84d;--w:#e0a800;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+<g class="sl"><g transform="translate(-6 52) rotate(15 520 606)"><path d="M756 284L846 372L752 346Z" fill="var(--k)"></path><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><path d="M664 290q26 26 54 4" fill="none" stroke="#231815" stroke-width="12" stroke-linecap="round"></path></g></g>
+
+</g></svg></div></div>
+<main>
+<section data-step><h2>It should sound like someone reading to you</h2>
+<p>The brief was short: read the page on screen, turn it, and use a voice that sounds like a person. You can’t skim a voice. Every odd stop is heard, and a few on each page are enough to make you switch it off.</p>
+<p>So the first design work had nothing to do with the screen. It was listening for the moments that gave the machine away.</p></section>
+
+<section class="yellow" data-step><h2>Half a second after “Mr.”</h2>
+<p>Early versions stumbled on names. The voice takes every full stop for the end of a sentence, so “Mr. Bennet” came out as “Mister. Bennet.” Play both and wait for the last sentence.</p>
+<div class="demos"><figure class="demo" data-n="before"><figcaption><button type="button" aria-label="Play: Before"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M4 1l14 9-14 9z"/></svg></button><span><b>Before</b><br>Silence after both names, 0.52 seconds the second time</span></figcaption>
+<div class="wave"><div class="bars" aria-hidden="true" style="width:100.0%"><i style="--h:2"></i><i style="--h:8"></i><i style="--h:9"></i><i style="--h:6"></i><i style="--h:6"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:7"></i><i style="--h:4"></i><i style="--h:5"></i><i style="--h:5"></i><i style="--h:6"></i><i style="--h:3"></i><i style="--h:1"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i style="--h:6"></i><i style="--h:9"></i><i style="--h:8"></i><i style="--h:5"></i><i style="--h:3"></i><i style="--h:1"></i><i style="--h:3"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:4"></i><i style="--h:9"></i><i style="--h:7"></i><i style="--h:4"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:8"></i><i style="--h:9"></i><i style="--h:7"></i><i style="--h:2"></i><i style="--h:4"></i><i style="--h:3"></i><i style="--h:3"></i><i style="--h:4"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:5"></i><i style="--h:7"></i><i style="--h:6"></i><i style="--h:4"></i><i style="--h:7"></i><i style="--h:8"></i><i style="--h:6"></i><i style="--h:5"></i><i style="--h:2"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:1"></i><i style="--h:5"></i><i style="--h:6"></i><i style="--h:8"></i><i style="--h:4"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:6"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:7"></i><i style="--h:9"></i><i style="--h:3"></i><i style="--h:6"></i><i style="--h:1"></i><i style="--h:4"></i><i style="--h:6"></i><i style="--h:6"></i><i style="--h:1"></i><i style="--h:1"></i><i style="--h:4"></i><i style="--h:9"></i><i style="--h:6"></i><i style="--h:1"></i><i style="--h:3"></i><i style="--h:4"></i><i style="--h:4"></i><i style="--h:6"></i><i style="--h:2"></i><i style="--h:5"></i><i style="--h:3"></i><i style="--h:7"></i><i style="--h:9"></i><i style="--h:6"></i><i style="--h:2"></i><i style="--h:3"></i><i style="--h:3"></i><i style="--h:2"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:7"></i><i style="--h:5"></i><i style="--h:5"></i><i style="--h:3"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:1"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i class="gap" style="--h:0"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:8"></i><i style="--h:5"></i><i style="--h:1"></i><i style="--h:2"></i><i style="--h:5"></i><i style="--h:1"></i><i style="--h:6"></i><i style="--h:8"></i><i style="--h:8"></i><i style="--h:4"></i><i style="--h:3"></i><i style="--h:3"></i><i style="--h:3"></i><i style="--h:3"></i><i style="--h:5"></i><i style="--h:1"></i><i style="--h:5"></i><i style="--h:6"></i><i style="--h:4"></i><i style="--h:2"></i><i style="--h:0.4"></i><i style="--h:2"></i><i style="--h:0.4"></i></div><div class="bird walker" aria-hidden="true" style="--b:#ffab91;--w:#d9694c;--k:#b3261e;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+<g class="sl"><g transform="translate(-6 52) rotate(15 520 606)"><path d="M756 284L846 372L752 346Z" fill="var(--k)"></path><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><path d="M664 290q26 26 54 4" fill="none" stroke="#231815" stroke-width="12" stroke-linecap="round"></path></g></g>
+
+</g></svg></div></div></figure><figure class="demo" data-n="after"><figcaption><button type="button" aria-label="Play: After"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M4 1l14 9-14 9z"/></svg></button><span><b>After</b><br>The same words and voice, without the stops</span></figcaption>
+<div class="wave"><div class="bars" aria-hidden="true" style="width:95.0%"><i style="--h:2"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:6"></i><i style="--h:6"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:7"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:5"></i><i style="--h:1"></i><i style="--h:9"></i><i style="--h:8"></i><i style="--h:6"></i><i style="--h:4"></i><i style="--h:1"></i><i style="--h:1"></i><i style="--h:2"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:3"></i><i style="--h:7"></i><i style="--h:9"></i><i style="--h:3"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:6"></i><i style="--h:9"></i><i style="--h:8"></i><i style="--h:3"></i><i style="--h:4"></i><i style="--h:3"></i><i style="--h:3"></i><i style="--h:3"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:5"></i><i style="--h:6"></i><i style="--h:6"></i><i style="--h:5"></i><i style="--h:5"></i><i style="--h:8"></i><i style="--h:6"></i><i style="--h:5"></i><i style="--h:2"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:3"></i><i style="--h:6"></i><i style="--h:7"></i><i style="--h:8"></i><i style="--h:4"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:6"></i><i style="--h:5"></i><i style="--h:4"></i><i style="--h:7"></i><i style="--h:9"></i><i style="--h:3"></i><i style="--h:5"></i><i style="--h:1"></i><i style="--h:4"></i><i style="--h:6"></i><i style="--h:6"></i><i style="--h:2"></i><i style="--h:0.4"></i><i style="--h:2"></i><i style="--h:8"></i><i style="--h:8"></i><i style="--h:2"></i><i style="--h:1"></i><i style="--h:4"></i><i style="--h:4"></i><i style="--h:7"></i><i style="--h:2"></i><i style="--h:4"></i><i style="--h:3"></i><i style="--h:6"></i><i style="--h:8"></i><i style="--h:8"></i><i style="--h:3"></i><i style="--h:2"></i><i style="--h:3"></i><i style="--h:1"></i><i style="--h:1"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:0.4"></i><i style="--h:5"></i><i style="--h:8"></i><i style="--h:6"></i><i style="--h:5"></i><i style="--h:5"></i><i style="--h:9"></i><i style="--h:9"></i><i style="--h:6"></i><i style="--h:4"></i><i style="--h:1"></i><i style="--h:3"></i><i style="--h:4"></i><i style="--h:1"></i><i style="--h:6"></i><i style="--h:7"></i><i style="--h:7"></i><i style="--h:4"></i><i style="--h:3"></i><i style="--h:2"></i><i style="--h:4"></i><i style="--h:3"></i><i style="--h:5"></i><i style="--h:0.4"></i><i style="--h:5"></i><i style="--h:6"></i><i style="--h:4"></i><i style="--h:1"></i><i style="--h:0.4"></i><i style="--h:2"></i><i style="--h:0.4"></i></div><div class="bird walker" aria-hidden="true" style="--b:#ffab91;--w:#d9694c;--k:#b3261e;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+<g class="sl"><g transform="translate(-6 52) rotate(15 520 606)"><path d="M756 284L846 372L752 346Z" fill="var(--k)"></path><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><path d="M664 290q26 26 54 4" fill="none" stroke="#231815" stroke-width="12" stroke-linecap="round"></path></g></g>
+
+</g></svg></div></div></figure></div>
+<p class="ui key">Silence after “Mr.”</p>
+<p>Readingale now rewrites abbreviations the way people say them before the voice sees them. “Mr.” becomes “Mister” and “e.g.” becomes “for example”. The pause between sentences is a matter of taste, so that one is a slider.</p></section>
+
+<section data-step><h2>Page breaks are for paper</h2>
+<p>A printed page ends wherever the paper does, often in the middle of a sentence. Someone reading to you wouldn’t stop there. Readingale holds the unfinished half, turns the page, and reads the sentence as one. It skips the page numbers too.</p>
+<figure class="spread" aria-label="Two facing pages. One highlighted sentence runs from the first page to the second, and the page numbers are crossed out."><p><mark>… this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful</mark><small>1</small></p><p><mark>property of some one or other of their daughters.</mark> “My dear Mr. Bennet,” said his lady to him one day, …<small>2</small></p></figure></section>
+
+<section data-step><h2>We drew it three ways</h2>
+<p>The app was still called Page Reader when we sketched its website. Each sketch made a different thing the hero: the book, the app, or the voice.</p>
+<div class="ways"><figure><img src="case-study/book.webp" width="1000" height="640" alt="Sketch in book-cloth red: an open book with one sentence highlighted in yellow" loading="lazy"><figcaption><b>The book.</b> We chose this one. It shows the whole idea in one picture: a page, and the sentence being read.</figcaption></figure>
+<figure><img src="case-study/window.webp" width="1000" height="640" alt="Sketch in sky blue: a Mac window with the app’s menu over a book" loading="lazy"><figcaption><b>The app.</b> Clear, but it put our buttons in front of the book.</figcaption></figure>
+<figure><img src="case-study/voice.webp" width="1000" height="640" alt="Sketch in white and magenta: large words sized by how they are spoken" loading="lazy"><figcaption><b>The voice.</b> The most striking, and you couldn’t tell there was a book.</figcaption></figure></div></section>
+
+<section class="red" data-step><h2>Then the logo started reading</h2>
+<p>The new name joined “reading” to “nightingale”, and the icon became a bird on a book. At first it only sat there. Once we let it stand on the sentence being read, the highlight, the progress bar and the speaker icon all had the same answer.</p>
+<ul class="rules"><li><div class="pose"><div class="bird " aria-hidden="true" style="--b:#ffd84d;--w:#e0a800;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+<g class="sl"><g transform="translate(-6 52) rotate(15 520 606)"><path d="M756 284L846 372L752 346Z" fill="var(--k)"></path><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><path d="M664 290q26 26 54 4" fill="none" stroke="#231815" stroke-width="12" stroke-linecap="round"></path></g></g>
+
+</g></svg></div></div><h3>Where it stands is your place</h3><p>It steps right with each sentence and starts again when the page turns. The one at the top of this page does it too.</p></li>
+<li><div class="pose"><div class="bird singing" aria-hidden="true" style="--b:#8cbcea;--w:#4580b8;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+<g class="sl"><g transform="translate(-6 52) rotate(15 520 606)"><path d="M756 284L846 372L752 346Z" fill="var(--k)"></path><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><path d="M664 290q26 26 54 4" fill="none" stroke="#231815" stroke-width="12" stroke-linecap="round"></path></g></g>
+
+</g></svg></div></div><h3>Its beak means sound</h3><p>It follows how loud the natural voice really is. In a pause, the beak is shut.</p></li>
+<li><div class="pose"><div class="bird asleep" aria-hidden="true" style="--b:#d0c0f2;--w:#9179c8;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+<g class="sl"><g transform="translate(-6 52) rotate(15 520 606)"><path d="M756 284L846 372L752 346Z" fill="var(--k)"></path><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><path d="M664 290q26 26 54 4" fill="none" stroke="#231815" stroke-width="12" stroke-linecap="round"></path></g></g>
+
+</g></svg></div></div><h3>Each pose means one thing</h3><p>Ready, reading or asleep. It means the same in the menu as in the menu bar.</p></li></ul></section>
+
+<section data-step><h2>What we took back out</h2>
+<p>A character invites you to put it everywhere. We drew two of these and talked ourselves out of the third.</p>
+<dl class="cut"><div><dt>Eight coloured birds as the voice menu</dt><dd>Pretty, but colour alone can’t tell you which one is Emma. Each natural voice kept its colour, and the menu kept its names.</dd></div>
+<div><dt>Six poses in the menu bar</dt><dd>Paused, timer on and update waiting had poses too. Six is a lot to learn from a drawing 18 pixels tall, so we kept three.</dd></div>
+<div><dt>The bird on top of Apple Books</dt><dd>It would cover the words and drift when you moved the window. Your book stays as it is.</dd></div></dl></section>
+
+<section class="night" data-step><div class="moon" aria-hidden="true"></div><div class="bird sleeper asleep" aria-hidden="true" style="--b:#ffd84d;--w:#e0a800;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+<g class="sl"><g transform="translate(-6 52) rotate(15 520 606)"><path d="M756 284L846 372L752 346Z" fill="var(--k)"></path><path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path><path d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><path d="M664 290q26 26 54 4" fill="none" stroke="#231815" stroke-width="12" stroke-linecap="round"></path></g></g>
+
+</g></svg></div><h2>Falling asleep counts as finishing</h2>
+<p>Plenty of people are read to at bedtime. A timer that cuts off mid-word wakes you up, so ours has manners.</p>
+<dl class="cut"><div><dt>It finishes the sentence</dt><dd>Then it stops, without turning the page, so the book is open where you left it.</dd></div>
+<div><dt>Pausing stops the clock</dt><dd>Only time spent reading counts.</dd></div>
+<div><dt>It forgets by morning</dt><dd>The timer goes back to Off, so it won’t cut you short the next day.</dd></div>
+<div><dt>The bird stays asleep</dt><dd>It nods off in the menu bar too, until you open the menu and see why the reading stopped.</dd></div></dl></section>
+
+<section data-step><h2>What still isn’t good enough</h2>
+<p>Installing it. Readingale isn’t notarized by Apple, so macOS blocks the first launch. Then it asks for two permissions, and the natural voice is a 350 MB download. We wrote <a href="./#install">every step down</a>, but instructions are a patch, not a design.</p>
+<p>That’s the part we want to work on next: a first launch that explains itself, and updates you don’t have to fetch by hand.</p></section>
+
+<section class="end"><h2>Now let it read you something</h2>
+<div class="acts ui"><a class="get" href="https://github.com/aarishgilani/mac-reader/releases/latest/download/Readingale.dmg">Download for Mac</a><a href="./">Hear a page first</a></div>
+<small>macOS 14 or later. The text on this page is from Pride and Prejudice by Jane Austen. Readingale is an independent project, not affiliated with or endorsed by Apple. Apple Books is a trademark of Apple Inc.</small></section>
+</main>
+<script>
+{
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const all = (q, e = document) => [...e.querySelectorAll(q)];
+  // Feet stand 44.6% across the drawing.
+  const hop = (bird, x, lift, ms) => {
+    const from = bird.x ?? x;
+    bird.x = x;
+    bird.style.transform = `translateX(${x}px)`;
+    if (from === x || still.matches) return;
+    bird.animate([{transform: `translateX(${from}px)`}, {transform: `translate(${(from + x) / 2}px,${-lift}px)`}, {transform: `translateX(${x}px)`}], {duration: ms, easing: 'ease-in-out'});
+  };
+
+  // The bird at the top takes a step for every section.
+  const guide = document.querySelector('.guide'), steps = all('[data-step]');
+  const walk = () => {
+    const now = Math.max(0, steps.findLastIndex(s => s.getBoundingClientRect().top < innerHeight * 0.45));
+    const edge = parseFloat(getComputedStyle(steps[0]).paddingLeft), end = document.documentElement.clientWidth - edge - 62;
+    hop(guide, edge + (end - edge) * now / (steps.length - 1), 8, 420);
+  };
+  addEventListener('scroll', walk, {passive: true});
+  addEventListener('resize', walk);
+  walk();
+
+  // Both recordings are drawn to the same scale, one bar for each 0.06 s.
+  const loud = {"before":"2896699974556310069853130004974548972433454576478652000156849965479361466114961344625379623320000007553541000000009985125168843333515642020","after":"299669997545198641120003793546983433354566558652000000036784996547935146620288214472436883231100000000586559964134167743243505641020"};
+  const shapes = {play: 'M4 1l14 9-14 9z', pause: 'M3 1h5v18H3zM12 1h5v18h-5z'};
+  const players = all('.demo').map(demo => {
+    const name = demo.dataset.n, audio = new Audio(), bird = demo.querySelector('.walker'), button = demo.querySelector('button');
+    const bars = demo.querySelector('.bars'), label = button.getAttribute('aria-label');
+    audio.preload = 'none';
+    audio.src = `case-study/mr-${name}.mp3`;
+    const place = () => {
+      const part = Math.min(1, audio.currentTime / (loud[name].length * 0.06));
+      bird.style.transform = `translateX(${Math.min(bars.offsetWidth * part, demo.offsetWidth - bird.offsetWidth * 0.5) - bird.offsetWidth * 0.446}px)`;
+      bird.style.setProperty('--open', audio.paused ? 0 : still.matches ? 0.6 : Math.min(1, (loud[name][Math.floor(audio.currentTime / 0.06)] || 0) / 6));
+    };
+    const face = () => {
+      button.querySelector('path').setAttribute('d', audio.paused ? shapes.play : shapes.pause);
+      button.setAttribute('aria-label', audio.paused ? label : label.replace('Play', 'Pause'));
+    };
+    const run = () => { place(); if (!audio.paused) requestAnimationFrame(run); };
+    audio.onplay = () => { players.forEach(p => p !== audio && p.pause()); face(); run(); };
+    audio.onpause = () => { face(); place(); };
+    audio.onended = () => { audio.currentTime = 0; place(); };
+    button.onclick = () => audio.paused ? audio.play().catch(face) : audio.pause();
+    addEventListener('resize', place);
+    place();
+    return audio;
+  });
+
+  // The example bird talks.
+  const singer = document.querySelector('.singing');
+  if (still.matches) singer.style.setProperty('--open', 0.8);
+  else setInterval(() => { const t = performance.now() / 1000; singer.style.setProperty('--open', t % 4 > 3.2 ? 0 : Math.max(0, Math.min(1, Math.sin(t * 17) * 0.5 + Math.sin(t * 7.3) * 0.4 + 0.3))); }, 90);
+}
+</script>
+</body>
+</html>
