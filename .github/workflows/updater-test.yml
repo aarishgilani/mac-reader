@@ -1,0 +1,27 @@
+name: Updater test
+on:
+  push:
+    branches: [updater]
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash Tests/test_update.sh
+  rest:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash Tests/test_signing.sh
+      - run: |
+          bash build_app.sh "$RUNNER_TEMP/app" arm64 x86_64; codesign --verify --deep --strict "$RUNNER_TEMP/app/Readingale.app"; du -sh "$RUNNER_TEMP/app"
+          mkdir -p "$RUNNER_TEMP/P.app/Contents/MacOS" "$RUNNER_TEMP/out"
+          cp Info.plist "$RUNNER_TEMP/P.app/Contents/"
+          /usr/libexec/PlistBuddy -c "Add SUPublicEDKey string $(openssl rand -base64 32 | swift public_key.swift)" -c "Set CFBundleExecutable panel" "$RUNNER_TEMP/P.app/Contents/Info.plist"
+          swiftc -swift-version 5 -target arm64-apple-macos14.0 -F .sparkle -framework Sparkle -Xlinker -rpath -Xlinker "$PWD/.sparkle" Sources/Core/*.swift $(ls Sources/App/*.swift | grep -v ReadingaleApp) Tests/panel/main.swift -o "$RUNNER_TEMP/P.app/Contents/MacOS/panel"
+          "$RUNNER_TEMP/P.app/Contents/MacOS/panel" "$RUNNER_TEMP/out"
+          for f in panel; do echo "PNG $f"; base64 -i "$RUNNER_TEMP/out/$f.png" | fold -w 20000; echo; echo "END"; done
