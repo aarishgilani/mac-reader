@@ -43,6 +43,7 @@ struct Bird: View {
     var beak = 0.0
     var asleep = false
     var width = Bird.width
+    var beakColor = Color.white
 
     var body: some View {
         Canvas { context, size in
@@ -50,12 +51,12 @@ struct Bird: View {
             context.translateBy(x: -222, y: -212)
             if asleep {
                 context.concatenate(Art.nodding)
-                context.fill(Art.restingBeak, with: .color(.white))
+                context.fill(Art.restingBeak, with: .color(beakColor))
             } else {
                 context.stroke(Art.legs, with: .color(Color(hex: 0x7D140E)), style: .init(lineWidth: 20, lineCap: .round))
                 let shut = 1 - beak
-                context.fill(Art.upperBeak.applying(Art.hinge(34 * shut)), with: .color(.white))
-                context.fill(Art.lowerBeak.applying(Art.hinge(-26 * shut)), with: .color(.white))
+                context.fill(Art.upperBeak.applying(Art.hinge(34 * shut)), with: .color(beakColor))
+                context.fill(Art.lowerBeak.applying(Art.hinge(-26 * shut)), with: .color(beakColor))
             }
             context.fill(Art.body, with: .color(plumage.body))
             context.fill(Art.wing, with: .color(plumage.wing))

@@ -19,6 +19,13 @@ final class Reader: ObservableObject {
     /// Seconds of silence between sentences.
     @Published var sentencePause: Double { didSet { UserDefaults.standard.set(sentencePause, forKey: "sentencePause") } }
     @Published var turnsPages: Bool { didSet { UserDefaults.standard.set(turnsPages, forKey: "turnsPages") } }
+    /// Shows the bird on the book, standing on the sentence being read.
+    @Published var birdOnPage: Bool {
+        didSet {
+            UserDefaults.standard.set(birdOnPage, forKey: "birdOnPage")
+            pageBird.isOn = birdOnPage
+        }
+    }
     /// Stops the reading after this long. Zero means off; it goes back to off whenever reading ends.
     @Published var sleepMinutes = 0 {
         didSet {
@@ -41,6 +48,17 @@ final class Reader: ObservableObject {
     private var sleepTimer = SleepTimer()
     private var clock: Task<Void, Never>?
 
+    /// The page as last looked at, to find the sentences on it.
+    private struct PageView {
+        let source: Source, target: Target, thumbnail: Thumbnail, margins: Set<String>
+        var finder: SentenceFinder
+    }
+    private let pageBird = PageBird()
+    private var pageView: PageView?
+    /// The sentences of this page up to the current one.
+    private var said: [String] = []
+    private var watch: Task<Void, Never>?
+
     init() {
         let voices = Self.availableVoices()
         let defaults = UserDefaults.standard
@@ -50,6 +68,11 @@ final class Reader: ObservableObject {
         speed = defaults.object(forKey: "speed") as? Double ?? 1.0
         sentencePause = defaults.object(forKey: "sentencePause") as? Double ?? 0.1
         turnsPages = defaults.object(forKey: "turnsPages") as? Bool ?? true
+        birdOnPage = defaults.bool(forKey: "birdOnPage")
+        pageBird.isOn = birdOnPage
+        pageBird.look = { [unowned self] in
+            .init(mood: mood, plumage: voice?.plumage ?? .yellow, loudness: loudness(at: Date()))
+        }
     }
 
     private static func availableVoices() -> [Voice] {
@@ -91,7 +114,11 @@ final class Reader: ObservableObject {
         voice.map { engine(for: $0).loudness(at: time) } ?? 0
     }
 
-    func wake() { fellAsleep = false }
+    func wake() {
+        guard fellAsleep else { return }
+        fellAsleep = false
+        closePage()
+    }
 
     // MARK: Controls
 
@@ -121,6 +148,7 @@ final class Reader: ObservableObject {
         state = .reading
         place = Place()
         fellAsleep = false
+        closePage()
         failures = 0
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled],
                                                          reason: "Reading aloud")
@@ -139,8 +167,7 @@ final class Reader: ObservableObject {
             }
             // After stop(), a newer session may already own the state.
             if !Task.isCancelled {
-                self.finish(message)
-                self.fellAsleep = timerEnded
+                self.finish(message, asleep: timerEnded)
             }
         }
     }
@@ -174,12 +201,15 @@ final class Reader: ObservableObject {
         if sleepMinutesLeft != sleepTimer.minutesLeft { sleepMinutesLeft = sleepTimer.minutesLeft }
     }
 
-    private func finish(_ message: String) {
+    private func finish(_ message: String, asleep: Bool = false) {
         task = nil
         clock?.cancel()
         clock = nil
         sleepMinutes = 0
         state = .idle
+        fellAsleep = asleep
+        // Asleep, the bird stays on the last sentence, so you can find your place.
+        if !asleep { closePage() }
         status = message
         sentence = ""
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
@@ -199,6 +229,8 @@ final class Reader: ObservableObject {
         while true {
             let text = PageParser.parse(page.lines, windowTitle: target.title,
                                         previousMargins: margins, isWord: Self.isWord)
+            openPage(PageView(source: source, target: target, thumbnail: page.thumbnail, margins: margins,
+                              finder: SentenceFinder(text.lines)))
             margins = text.margins
             emptyPages = text.blocks.isEmpty ? emptyPages + 1 : 0
             if source == .frontWindow || !turnsPages {
@@ -213,7 +245,12 @@ final class Reader: ObservableObject {
             pagesRead += 1
             try await checkpoint()
             target = try await Screen.findTarget(source, windowID: target.window.windowID)
+            // The bird flies off while the page turns.
+            let current = pageView
+            pageView = nil
+            pageBird.leave()
             guard let next = try await turnPage(target, from: page) else {
+                pageView = current
                 try await speak(narration.finish())
                 if !Permissions.canControlBooks() { return Permissions.controlHelp }
                 return pagesRead == 1
@@ -237,6 +274,8 @@ final class Reader: ObservableObject {
             }
             sentence = text
             place = Place(index: index, count: sentences.count)
+            said.append(text)
+            perch(pageView?.finder.find(text))
             do {
                 try await engine.speak(text, voice: voice, speed: speed)
                 failures = 0
@@ -261,6 +300,50 @@ final class Reader: ObservableObject {
             neural.stop()   // drop the sentences queued ahead
             throw ReaderError.sleepTimer
         }
+    }
+
+    // MARK: The bird on the page
+
+    private func openPage(_ page: PageView) {
+        pageView = page
+        said = []
+        guard watch == nil else { return }
+        watch = Task {
+            while (try? await Task.sleep(for: .seconds(1))) != nil {
+                if birdOnPage, let page = pageView { try? await lookAgain(at: page) }
+            }
+        }
+    }
+
+    private func closePage() {
+        watch?.cancel()
+        watch = nil
+        pageView = nil
+        pageBird.leave()
+    }
+
+    private func perch(_ spot: Spot?) {
+        guard let spot, let pageView else { return pageBird.leave() }
+        pageBird.stand(on: spot, window: pageView.target.window.windowID, size: pageView.target.window.frame.size)
+    }
+
+    /// Finds the sentence again after you resize the window, change the text or turn a page yourself.
+    private func lookAgain(at page: PageView) async throws {
+        // Nothing changes by itself, so don't take pictures of a book nobody is touching.
+        let sinceInput = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+        guard sinceInput < 3 || pageBird.isOutOfDate else { return }
+        let target = try await Screen.findTarget(page.source, windowID: page.target.window.windowID)
+        guard target.window.windowID == page.target.window.windowID else { return }
+        let image = try await Screen.capture(target), thumbnail = try Screen.thumbnail(image)
+        guard thumbnail.differs(from: page.thumbnail) || target.window.frame.size != page.target.window.frame.size else { return }
+        let text = PageParser.parse(try await Screen.recognise(image), windowTitle: target.title,
+                                    previousMargins: page.margins, isWord: Self.isWord)
+        // The reading may have moved on to another page, or stopped, in the meantime.
+        guard !Task.isCancelled, let now = pageView, now.thumbnail.pixels == page.thumbnail.pixels else { return }
+        var finder = SentenceFinder(text.lines), spot: Spot?
+        for sentence in said { spot = finder.find(sentence) }
+        pageView = PageView(source: page.source, target: target, thumbnail: thumbnail, margins: page.margins, finder: finder)
+        perch(spot)
     }
 
     private func snapshot(_ target: Target) async throws -> PageShot {

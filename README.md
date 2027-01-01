@@ -35,6 +35,10 @@ desktop and not minimised. If Books ignores the key while in the background, Rea
 The bird stands on the page in the menu and steps right with each sentence, so its place is your place. Each neural voice
 has its own colour. In the menu bar it opens its beak while reading and nods off when the sleep timer ends.
 
+**Show the bird on the page** puts the bird on the book itself, on the first word of the sentence being read. It is off
+until you turn it on. It goes along when you move the window, hides while you resize it or turn to another page, and never
+gets in the way of a click. After the sleep timer it stays asleep on the last sentence, so you can find your place.
+
 **Speed** sets how fast the voice talks. **Pause** sets the silence between sentences, from 0 to 1 second.
 Both apply from the next sentence.
 

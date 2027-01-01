@@ -16,6 +16,8 @@ struct PageText: Equatable {
     var endsMidSentence = false
     /// Text in the top/bottom margins, used to spot running headers on the next page.
     var margins: Set<String> = []
+    /// The recognised lines behind the blocks, in reading order.
+    var lines: [TextLine] = []
 }
 
 /// Rebuilds reading order and paragraphs from loose OCR lines.
@@ -43,6 +45,7 @@ enum PageParser {
 
         var continues = false
         for column in columns(body) {
+            page.lines += rows(column).flatMap { $0 }
             let (blocks, open) = paragraphs(column, isWord: isWord)
             guard let first = blocks.first else { continue }
             if continues, let last = page.blocks.popLast() {
@@ -74,8 +77,8 @@ enum PageParser {
         return [lines.filter { $0.x < 0.48 }, right]
     }
 
-    /// Joins fragments that sit on the same printed line.
-    private static func rows(_ lines: [TextLine]) -> [TextLine] {
+    /// Groups fragments that sit on the same printed line, each group from left to right.
+    private static func rows(_ lines: [TextLine]) -> [[TextLine]] {
         var result: [[TextLine]] = []
         for line in lines.sorted(by: { $0.y + $0.h / 2 < $1.y + $1.h / 2 }) {
             if let previous = result.last?.last {
@@ -87,17 +90,16 @@ enum PageParser {
             }
             result.append([line])
         }
-        return result.map { row in
-            let parts = row.sorted { $0.x < $1.x }
-            let x = parts[0].x, y = parts.map(\.y).min()!
-            return TextLine(text: parts.map(\.text).joined(separator: " "), x: x, y: y,
-                            w: parts.map(\.maxX).max()! - x, h: parts.map(\.maxY).max()! - y)
-        }
+        return result.map { $0.sorted { $0.x < $1.x } }
     }
 
     private static func paragraphs(_ lines: [TextLine],
                                    isWord: (String) -> Bool) -> (blocks: [String], open: Bool) {
-        let rows = rows(lines)
+        let rows = rows(lines).map { parts in
+            let x = parts[0].x, y = parts.map(\.y).min()!
+            return TextLine(text: parts.map(\.text).joined(separator: " "), x: x, y: y,
+                            w: parts.map(\.maxX).max()! - x, h: parts.map(\.maxY).max()! - y)
+        }
         guard let firstRow = rows.first else { return ([], false) }
         let left = rows.map(\.x).min()!, right = rows.map(\.maxX).max()!
         let width = max(right - left, 0.001)
@@ -222,6 +224,64 @@ struct Narration {
     mutating func finish() -> [String] {
         defer { carry = "" }
         return carry.isEmpty ? [] : [carry]
+    }
+}
+
+/// Where a sentence starts on the page: the middle of its first letter, and the top and height of its line, 0...1.
+struct Spot: Equatable {
+    var x, y, h: Double
+}
+
+/// Finds sentences on a page, one after the other. Only letters and digits are compared, so joined lines,
+/// mended hyphens and punctuation make no difference.
+struct SentenceFinder {
+    private var letters: [Character] = []
+    private var spots: [Spot] = []
+    /// Places where a word starts.
+    private var starts: [Bool] = []
+    private var next = 0
+
+    init(_ lines: [TextLine]) {
+        for line in lines {
+            var inWord = false
+            let width = line.w / Double(max(line.text.count, 1))
+            for (index, character) in line.text.enumerated() {
+                let plain = Self.letters(String(character))
+                for letter in plain {
+                    letters.append(letter)
+                    spots.append(Spot(x: line.x + (Double(index) + 0.5) * width, y: line.y, h: line.h))
+                    starts.append(!inWord)
+                    inWord = true
+                }
+                if plain.isEmpty { inWord = false }
+            }
+        }
+    }
+
+    private static func letters(_ text: String) -> [Character] {
+        text.lowercased().filter { $0.isLetter || $0.isNumber }
+    }
+
+    /// Looks from the end of the last sentence it found.
+    mutating func find(_ sentence: String) -> Spot? {
+        let wanted = Self.letters(sentence)
+        guard let first = wanted.first, !letters.isEmpty else { return nil }
+        if wanted.count <= letters.count - next {
+            for start in next...(letters.count - wanted.count)
+            where starts[start] && letters[start] == first && letters[start..<start + wanted.count].elementsEqual(wanted) {
+                next = start + wanted.count
+                return spots[start]
+            }
+        }
+        // It may have started on the page before. Short matches are left out, as they could be chance.
+        if next == 0 {
+            for length in stride(from: min(wanted.count, letters.count), through: 4, by: -1)
+            where letters.prefix(length).elementsEqual(wanted.suffix(length)) {
+                next = length
+                return spots[0]
+            }
+        }
+        return nil
     }
 }
 
