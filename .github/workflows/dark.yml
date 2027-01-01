@@ -2,11 +2,20 @@ name: Dark menu check
 on: {push: {branches: [dark-menus], paths: ["Sources/**", "tmp/**", ".github/workflows/dark.yml"]}}
 permissions: {contents: read}
 jobs:
-  look:
-    strategy: {fail-fast: false, matrix: {os: [15, 26]}}
-    runs-on: macos-${{ matrix.os }}
+  build:
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - run: swiftc tmp/click.swift -o "$RUNNER_TEMP/click" && bash build_app.sh /Applications
-      - run: bash tmp/dark.sh ${{ matrix.os }}
+      - run: bash build_app.sh "$RUNNER_TEMP" && cd "$RUNNER_TEMP" && ditto -c -k --keepParent Readingale.app app.zip
+      - uses: actions/upload-artifact@v4
+        with: {name: app, path: "${{ runner.temp }}/app.zip"}
+  look:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: {name: app, path: "${{ runner.temp }}"}
+      - run: swiftc tmp/click.swift -o "$RUNNER_TEMP/click" && ditto -x -k "$RUNNER_TEMP/app.zip" /Applications && bash tmp/dark.sh 26
