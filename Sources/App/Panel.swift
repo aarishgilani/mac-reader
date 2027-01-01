@@ -75,6 +75,8 @@ struct Panel: View {
             }
             .help("Stops at the end of a sentence when the time is up")
             Toggle("Turn pages automatically", isOn: $reader.turnsPages)
+            Toggle("Show the bird on the page", isOn: $reader.birdOnPage)
+                .help("It stands on the sentence being read")
 
             if updates.isAvailable {
                 Toggle("Check for updates every day", isOn: $updates.checksAutomatically)

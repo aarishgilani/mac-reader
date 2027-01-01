@@ -85,5 +85,23 @@ check([timer.minutesLeft, timer.isUp ? 1 : 0], [30, 0], "sleep timer can be exte
 check(["Getting ready: 50%", "Setting up the voice engine...", "Downloading voices: 100%", "Downloading the voice model: 50%", "curl: error"]
         .map { VoiceProgress.part($0).map { Int(($0 * 1000).rounded()) } }, [25, 50, 200, 600, nil], "how much of the voice has arrived")
 
+// Where the sentences are
+func starts(_ page: PageText, _ sentences: [String]) -> [String] {
+    var finder = SentenceFinder(page.lines)
+    return sentences.map { sentence in
+        finder.find(sentence).map { String(format: "%.2f %.2f", $0.x, $0.y) } ?? "-"
+    }
+}
+let onePage = PageParser.parse(one.shuffled())
+check(starts(onePage, ["It was a bright cold day in April, and the clocks were striking thirteen.",
+                       "Mr. Smith slipped quickly through the glass doors."]), ["0.15 0.15", "0.15 0.27"], "sentences found on the page")
+check(starts(PageParser.parse(column(["One. Two. He said no and", "no. No. Then he left."])), ["One.", "Two.", "He said no and no.", "No.", "Then he left."]),
+      ["0.12 0.15", "0.28 0.15", "0.45 0.15", "0.27 0.19", "0.42 0.19"], "a short sentence is found at its own place")
+check(starts(sp, ["Second paragraph starts and goes on until the very end of this"]), ["0.58 0.19"], "found on the right-hand page")
+check(starts(onePage, ["He had been out since before it was a bright cold day in April, and the clocks were striking thirteen.",
+                       "Mr. Smith slipped quickly through the glass doors."]), ["0.15 0.15", "0.15 0.27"], "started on the page before")
+check(starts(onePage, ["Call me Ishmael."]), ["-"], "a sentence from another page")
+check(starts(PageText(), ["Hello."]), ["-"], "a page without text")
+
 print(failures == 0 ? "All passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

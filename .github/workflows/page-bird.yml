@@ -1,0 +1,18 @@
+name: Page bird check
+on: {push: {branches: [page-bird], paths: ["Sources/**", "Tests/**", "tmp/**", ".github/workflows/page-bird.yml"]}}
+permissions: {contents: read}
+jobs:
+  bird:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: swiftc Sources/Core/*.swift Tests/main.swift -o "$RUNNER_TEMP/tests" && "$RUNNER_TEMP/tests" | tail -9
+      - run: bash build_app.sh /Applications
+      - run: |
+          A="$RUNNER_TEMP/B.app/Contents"; mkdir -p "$A/MacOS"; cp Info.plist "$A/"
+          /usr/libexec/PlistBuddy -c "Set CFBundleExecutable bird" -c "Set CFBundleIdentifier ca.local.birdtest" "$A/Info.plist"
+          swiftc -O -swift-version 5 -suppress-warnings -target arm64-apple-macos14.0 -F .sparkle -framework Sparkle -Xlinker -rpath -Xlinker "$PWD/.sparkle" Sources/Core/*.swift $(ls Sources/App/*.swift | grep -v ReadingaleApp) tmp/main.swift -o "$A/MacOS/bird"
+          codesign -f -s - "$RUNNER_TEMP/B.app"
+          for s in kTCCServiceScreenCapture kTCCServiceAccessibility kTCCServicePostEvent; do sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier,flags) VALUES ('$s','ca.local.birdtest',0,2,4,1,'UNUSED',0);"; done
+          "$A/MacOS/bird"
