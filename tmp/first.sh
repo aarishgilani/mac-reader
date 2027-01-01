@@ -19,8 +19,8 @@ ok "reopened by itself" '[ -n "$NEW" ] && [ "$NEW" != "$OLD" ]'; ok "window came
 grant kTCCServiceAccessibility; "$C" notify; sleep 3; shot f6voice
 osascript -e 'tell application "System Settings" to quit'; 
 for i in $(seq 90); do [ -e "$HOME/Library/Application Support/Readingale/installed" ] && break; sleep 2; done
-ok "voice arrived" '[ -e "$HOME/Library/Application Support/Readingale/installed" ]'; sleep 3; shot f6after
-OLD=$(pgrep -x Readingale); "$C" 400 368; sleep 7; NEW=$(pgrep -x Readingale)
+ok "voice arrived" '[ -e "$HOME/Library/Application Support/Readingale/installed" ]'; sleep 3; shot f6after; ok "still in front after Settings closes" '"$C" list | head -1 | grep -q Readingale'
+OLD=$(pgrep -x Readingale); "$C" 400 368; sleep 5; NEW=$(pgrep -x Readingale)
 [ "$OLD" = "$NEW" ] && echo "note permission was noticed live" || echo "note permission needed reopening"
 ok "window came back again" has; shot f7hear
 ok "not finished too early" '[ "$(pref setUp)" != 1 ]'

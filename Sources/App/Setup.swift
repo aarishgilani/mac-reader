@@ -61,9 +61,10 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
             window.delegate = self
             window.center()
             self.window = window
-            // Back from System Settings, which may have covered it.
-            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appLeft),
-                                                              name: NSWorkspace.didDeactivateApplicationNotification, object: nil)
+            // When System Settings is left or closed, macOS may bring another app forward over this window.
+            for name in [NSWorkspace.didDeactivateApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+                NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(appLeft), name: name, object: nil)
+            }
         }
         comeForward()
         watch?.cancel()
