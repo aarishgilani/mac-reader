@@ -6,10 +6,14 @@ permissions:
   contents: read
 jobs:
   ui:
-    runs-on: macos-26
-    timeout-minutes: 15
+    runs-on: macos-15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - run: bash tmp/repro.sh "$RUNNER_TEMP/old" 1.6.0 full
+        continue-on-error: true
+      - run: bash tmp/repro.sh "$RUNNER_TEMP/old2" 1.6.0 window
+        continue-on-error: true
       - run: bash build_app.sh "$RUNNER_TEMP/app"
       - run: |
           mkdir -p "$RUNNER_TEMP/P.app/Contents/MacOS" "$RUNNER_TEMP/out"

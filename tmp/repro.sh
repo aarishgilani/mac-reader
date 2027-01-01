@@ -1,12 +1,12 @@
 #!/bin/bash
 # Real 1.6.0, real feed: click through the update like a person would.
 OUT=$1; VERSION=$2; FRONT=$3; mkdir -p "$OUT"
-shot() { screencapture -x "$OUT/$1.png"; sips -Z 1000 -s format jpeg -s formatOptions 45 "$OUT/$1.png" --out "$OUT/$1.jpg" >/dev/null; echo "JPG $4$FRONT$1"; base64 -i "$OUT/$1.jpg" | fold -w 20000; echo; echo END; }
+shot() { screencapture -x "$OUT/$1.png"; sips -Z 1000 -s format jpeg -s formatOptions 45 "$OUT/$1.png" --out "$OUT/$1.jpg" >/dev/null; echo "JPG old$FRONT$1"; base64 -i "$OUT/$1.jpg" | fold -w 20000; echo; echo END; }
 state() { osascript -e 'tell application "System Events" to tell process "Readingale" to get {name, subrole, position, size} of windows' -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>&1; }
 ui() { osascript -e 'tell application "System Events" to tell process "Readingale"' -e "$1" -e 'end tell' 2>&1; }
 sw_vers -productVersion
 curl -fsSL -o r.dmg "https://github.com/aarishgilani/mac-reader/releases/download/v$VERSION/Readingale.dmg"
-hdiutil attach -quiet -mountpoint /tmp/r r.dmg; rm -rf /Applications/Readingale.app; ditto /tmp/r/Readingale.app /Applications/Readingale.app; hdiutil detach -quiet /tmp/r
+hdiutil attach -quiet -mountpoint /tmp/r r.dmg; pkill -x Readingale; rm -rf /Applications/Readingale.app; ditto /tmp/r/Readingale.app /Applications/Readingale.app; hdiutil detach -quiet /tmp/r
 xattr -dr com.apple.quarantine /Applications/Readingale.app 2>/dev/null
 defaults delete ca.local.readingale 2>/dev/null
 open -a /Applications/Readingale.app; sleep 8
