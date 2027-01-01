@@ -36,7 +36,7 @@ jobs:
           echo "Building $VERSION"
       - name: Test the text logic
         run: |
-          swiftc Sources/Core/PageText.swift Tests/main.swift -o "$RUNNER_TEMP/tests" && "$RUNNER_TEMP/tests"
+          swiftc Sources/Core/*.swift Tests/main.swift -o "$RUNNER_TEMP/tests" && "$RUNNER_TEMP/tests"
           python3 -B Tests/test_spoken_text.py
       - name: Build the app
         run: |

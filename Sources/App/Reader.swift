@@ -15,6 +15,14 @@ final class Reader: ObservableObject {
     /// Seconds of silence between sentences.
     @Published var sentencePause: Double { didSet { UserDefaults.standard.set(sentencePause, forKey: "sentencePause") } }
     @Published var turnsPages: Bool { didSet { UserDefaults.standard.set(turnsPages, forKey: "turnsPages") } }
+    /// Stops the reading after this long. Zero means off; it goes back to off whenever reading ends.
+    @Published var sleepMinutes = 0 {
+        didSet {
+            sleepTimer.minutes = sleepMinutes
+            sleepMinutesLeft = sleepMinutes
+        }
+    }
+    @Published private(set) var sleepMinutesLeft = 0
     @Published private(set) var voices: [Voice]
     @Published private(set) var canAddVoice = VoiceInstaller.isSupported && !NeuralSpeech.isInstalled
     /// Set while the natural voice is downloading.
@@ -25,6 +33,8 @@ final class Reader: ObservableObject {
     private var task: Task<Void, Never>?
     private var activity: NSObjectProtocol?
     private var failures = 0
+    private var sleepTimer = SleepTimer()
+    private var clock: Task<Void, Never>?
 
     init() {
         let voices = Self.availableVoices()
@@ -75,6 +85,11 @@ final class Reader: ObservableObject {
         failures = 0
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled],
                                                          reason: "Reading aloud")
+        clock = Task {
+            while (try? await Task.sleep(for: .seconds(1))) != nil {
+                if self.state == .reading { self.tickSleepTimer() }
+            }
+        }
         task = Task {
             var message = "Finished."
             do {
@@ -110,8 +125,17 @@ final class Reader: ObservableObject {
         }
     }
 
+    private func tickSleepTimer() {
+        sleepTimer.tick()
+        // Only publish a change, so the open menu is not redrawn every second.
+        if sleepMinutesLeft != sleepTimer.minutesLeft { sleepMinutesLeft = sleepTimer.minutesLeft }
+    }
+
     private func finish(_ message: String) {
         task = nil
+        clock?.cancel()
+        clock = nil
+        sleepMinutes = 0
         state = .idle
         status = message
         sentence = ""
@@ -144,7 +168,7 @@ final class Reader: ObservableObject {
 
             try await speak(narration.sentences(for: text, isWord: Self.isWord))
             pagesRead += 1
-            try await waitWhilePaused()
+            try await checkpoint()
             target = try await Screen.findTarget(source, windowID: target.window.windowID)
             guard let next = try await turnPage(target, from: page) else {
                 try await speak(narration.finish())
@@ -159,7 +183,7 @@ final class Reader: ObservableObject {
 
     private func speak(_ sentences: [String]) async throws {
         for (index, text) in sentences.enumerated() {
-            try await waitWhilePaused()
+            try await checkpoint()
             guard let voice else { throw ReaderError.voice("No voice is installed.") }
             let engine = self.engine(for: voice), speed = self.speed
             // Queue this sentence first, then the next few, so there are no gaps.
@@ -183,9 +207,14 @@ final class Reader: ObservableObject {
         }
     }
 
-    private func waitWhilePaused() async throws {
+    /// Runs before every sentence and page turn: waits while paused, and ends the reading when the sleep timer is up.
+    private func checkpoint() async throws {
         while state == .paused { try await Task.sleep(for: .milliseconds(100)) }
         try Task.checkCancellation()
+        if sleepTimer.isUp {
+            neural.stop()   // drop the sentences queued ahead
+            throw ReaderError.sleepTimer
+        }
     }
 
     private func snapshot(_ target: Target) async throws -> PageShot {

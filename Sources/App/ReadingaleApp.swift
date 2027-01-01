@@ -67,6 +67,16 @@ struct Panel: View {
                 Text(String(format: "%.2f s", reader.sentencePause)).monospacedDigit()
             }
             .help("Silence between sentences")
+            HStack {
+                Picker("Sleep timer", selection: $reader.sleepMinutes) {
+                    Text("Off").tag(0)
+                    ForEach(SleepTimer.choices, id: \.self) { Text("\($0) min").tag($0) }
+                }
+                if reader.sleepMinutes > 0 && reader.state != .idle {
+                    Text("\(reader.sleepMinutesLeft) min left").monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+            .help("Stops at the end of a sentence when the time is up")
             Toggle("Turn pages automatically", isOn: $reader.turnsPages)
 
             Divider()

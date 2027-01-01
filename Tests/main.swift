@@ -69,5 +69,18 @@ check(PageShot(thumbnail: a, lines: furniture + one).isNewPage(after: PageShot(t
 check(PageShot(thumbnail: a, lines: column(["For my mother."])).isNewPage(after: PageShot(thumbnail: a, lines: [])), true, "sparse page is new")
 check(PageShot(thumbnail: page, lines: []).isNewPage(after: PageShot(thumbnail: a, lines: [])), true, "picture page is new")
 
+var timer = SleepTimer()
+timer.tick()
+check(timer.isUp, false, "sleep timer off never ends")
+timer.minutes = 15
+timer.tick()
+check([timer.minutesLeft, timer.isUp ? 1 : 0], [15, 0], "sleep timer rounds up")
+for _ in 0..<898 { timer.tick() }
+check([timer.minutesLeft, timer.isUp ? 1 : 0], [1, 0], "sleep timer last second")
+timer.tick()
+check([timer.minutesLeft, timer.isUp ? 1 : 0], [0, 1], "sleep timer ends")
+timer.minutes = 30
+check([timer.minutesLeft, timer.isUp ? 1 : 0], [30, 0], "sleep timer can be extended")
+
 print(failures == 0 ? "All passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

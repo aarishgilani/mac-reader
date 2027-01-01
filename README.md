@@ -35,6 +35,9 @@ desktop and not minimised. If Books ignores the key while in the background, Rea
 **Speed** sets how fast the voice talks. **Pause** sets the silence between sentences, from 0 to 1 second.
 Both apply from the next sentence.
 
+**Sleep timer** stops the reading after 15 to 90 minutes, at the end of a sentence and without turning the page.
+Time spent paused does not count. It goes back to **Off** whenever reading ends.
+
 ## Voices
 
 The neural voices are Kokoro-82M, in English. For other languages, pick an Apple voice; the better ones are
@@ -48,7 +51,7 @@ Delete `~/Applications/Readingale.app` and `~/Library/Application Support/Readin
 ## Release
 
 Push a change to the app to `main`. GitHub Actions tests it, builds `Readingale.dmg` and publishes the next
-patch release, such as `v1.3.1` after `v1.3.0`. The website in `docs/` always links to the latest release.
+patch release, such as `v1.4.1` after `v1.4.0`. The website in `docs/` always links to the latest release.
 
 For a minor or major release, run **Build and release** from the Actions tab and choose which part to raise,
 or set a higher version in `Info.plist`. Otherwise leave that version alone: the released number comes from the
@@ -60,4 +63,4 @@ git tags and is written into the app during the build.
 - `Sources/App`: screen capture, speech, menu.
 - `voice/voice_server.py`: the neural voice helper.
 - `voice/spoken_text.py`: says "Mr." and other abbreviations properly. Test: `python3 Tests/test_spoken_text.py`
-- Tests: `swiftc Sources/Core/PageText.swift Tests/main.swift -o /tmp/readingale-tests && /tmp/readingale-tests`
+- Tests: `swiftc Sources/Core/*.swift Tests/main.swift -o /tmp/readingale-tests && /tmp/readingale-tests`
