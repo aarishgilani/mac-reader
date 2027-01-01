@@ -10,7 +10,7 @@ enum ReaderError: LocalizedError {
         case .noWindow(let message), .voice(let message): return message
         case .noText: return "No readable text found on this page."
         case .captureFailed: return "Could not capture the window."
-        case .sleepTimer: return "The sleep timer ended."
+        case .sleepTimer: return "The sleep timer ended. Your book is open where the reading stopped."
         }
     }
 }

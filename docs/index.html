@@ -28,7 +28,10 @@ p{margin:0}
 .get:hover{background:var(--mark)}
 small{font-size:15px}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center}
-.panel{display:grid;gap:14px;padding:20px;border-radius:14px;background:#f4f1f0;border:1px solid #d9cfcc;box-shadow:0 20px 44px #7d140e40;font-size:15px;line-height:1.4;max-width:380px;width:100%;justify-self:center}
+.panel{display:grid;gap:14px;padding:0 20px 20px;overflow:hidden;border-radius:14px;background:#f4f1f0;border:1px solid #d9cfcc;box-shadow:0 20px 44px #7d140e40;font-size:15px;line-height:1.4;max-width:380px;width:100%;justify-self:center}
+.stage{position:relative;margin:0 -20px;padding:14px 14px 0;background:var(--red)}.stage strong{color:#fff;padding-left:4px}
+.stage p{margin-top:78px;padding:22px 14px 16px;min-height:104px;border-radius:3px 3px 0 0;font:16px/1.45 var(--serif);background:linear-gradient(var(--red) 0 0) 14px 11px/62% 3px no-repeat,linear-gradient(#f0d4d2 0 0) 14px 11px/calc(100% - 28px) 3px no-repeat,#fff}
+.stage .bird{--open:.8;width:112px;left:48%;top:38px}
 .panel i{font-style:normal;color:#5f4f4a}
 .fake{display:flex;gap:8px}.fake span{padding:9px 16px;border-radius:8px;border:1px solid #cabfbb;background:#fff}.fake span:first-child{background:var(--red);border-color:var(--red);color:#fff}
 .bar{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:12px}
@@ -136,10 +139,15 @@ button{font:inherit;cursor:pointer}
 
 <main>
 <section class="band"><div class="in two">
-<div class="panel" role="img" aria-label="The Readingale menu, showing the current sentence, Pause and Stop buttons, a voice menu, sliders for speed and pause, and a sleep timer">
-<strong>Reading Pride and Prejudice</strong><i>“My dear Mr. Bennet,” said his lady to him one day…</i>
+<div class="panel" role="img" aria-label="The Readingale menu: a bird stands on the page above the current sentence, with Pause and Stop buttons, a voice menu, sliders for speed and pause, and a sleep timer">
+<div class="stage"><strong>Reading Pride and Prejudice</strong><div class="bird" aria-hidden="true" style="--b:#ffab91;--w:#d9694c;--k:#fff;--l:#7d140e"><svg viewBox="0 0 650 460"><g transform="translate(-222 -212)">
+<g class="lg" stroke="var(--l)" stroke-width="20" stroke-linecap="round"><path d="M478 590v60M546 590v60"></path></g>
+<g class="aw"><g class="bu"><path d="M756 268L858 240L766 316Z" fill="var(--k)"></path></g><g class="bl"><path d="M766 312L842 340L758 350Z" fill="var(--k)"></path></g>
+<path d="M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z" fill="var(--b)"></path>
+<path class="wg" d="M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z" fill="var(--w)"></path><circle class="ey" cx="692" cy="292" r="19" fill="#231815"></circle></g>
+</g></svg></div><p>“My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?”</p></div>
 <div class="fake"><span>Pause</span><span>Stop</span></div>
-<div>Voice: Emma (UK), neural</div>
+<div>Voice: Emma (UK)</div>
 <div class="bar"><span>Speed</span><u style="--p:30%"></u><b>1.0×</b></div>
 <div class="bar"><span>Pause</span><u style="--p:9%"></u><b>0.10 s</b></div>
 <div>Sleep timer: 30 min <i>(24 min left)</i></div>
@@ -148,6 +156,7 @@ button{font:inherit;cursor:pointer}
 <div class="list">
 <div><h3>It keeps going</h3><p>Readingale turns the page when it reaches the end. A sentence cut in half by the page break is read as one.</p></div>
 <div><h3>It reads like a reader</h3><p>“Mr. Bennet” has no odd stop in the middle, and page numbers are skipped.</p></div>
+<div><h3>The bird keeps your place</h3><p>It steps along the page with each sentence, and every natural voice has a bird of its own.</p></div>
 <div><h3>You set the pace</h3><p>Choose from eight natural English voices, then adjust the speed and the pause between sentences. Apple’s own voices work too, for other languages.</p></div>
 <div><h3>It knows when to stop</h3><p>Set the sleep timer for 15 to 90 minutes. It finishes the sentence, then leaves the book open on that page.</p></div>
 <div><h3>Your books stay on your Mac</h3><p>Text recognition and speech both run on your computer. The only thing downloaded is the voice, once.</p></div>
