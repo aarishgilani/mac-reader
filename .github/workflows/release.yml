@@ -45,6 +45,20 @@ jobs:
           codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Readingale.app"
       - name: Test the signing
         run: bash Tests/test_signing.sh
+      - name: Test an update
+        run: bash Tests/test_update.sh
+      - name: Add the update key
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+        run: |
+          [ -n "$UPDATE_KEY" ] || { echo "::error::The update key is missing. Run make_update_key.sh first."; exit 1; }
+          PUBLIC=$(printf '%s\n' "$UPDATE_KEY" | swift public_key.swift)
+          echo "Public update key: $PUBLIC"
+          # Installed copies only accept updates made with the key they were built with.
+          if [ -e update_key.pub ] && [ "$(cat update_key.pub)" != "$PUBLIC" ]; then
+            echo "::error::The update key is not the one earlier releases used. Restore it from your backup."; exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Add SUPublicEDKey string $PUBLIC" "$RUNNER_TEMP/dmg/Readingale.app/Contents/Info.plist"
       - name: Sign the app
         env:
           SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
@@ -64,17 +78,16 @@ jobs:
       - name: Make the DMG
         run: |
           ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
-          for try in 1 2 3; do
-            hdiutil create -volname "Readingale" -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO Readingale.dmg && break
-            sleep 5
-          done
-          # The new file can stay busy for a moment.
-          for try in 1 2 3 4 5; do
-            hdiutil verify Readingale.dmg && exit 0
-            sleep 5
-          done
-          echo "::error::The disk image did not pass its check."
-          exit 1
+          bash make_dmg.sh "$RUNNER_TEMP/dmg" Readingale.dmg
+      - name: Describe the update for installed copies
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+        run: |
+          LAST=$(git describe --tags --abbrev=0 --match 'v*')
+          git log --reverse --no-merges --format='• %s' "$LAST..HEAD" -- Sources voice Info.plist icon.png build_app.sh \
+            | bash make_appcast.sh Readingale.dmg "$VERSION" "$GITHUB_RUN_NUMBER" \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/Readingale.dmg" > appcast.xml
+          cat appcast.xml
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,5 +99,5 @@ jobs:
 
           Needs macOS 14 or later. The natural voice needs Apple silicon and is downloaded from inside the app (about 350 MB).
           EOF
-          gh release create "v$VERSION" Readingale.dmg --target "$GITHUB_SHA" --title "Readingale $VERSION" \
+          gh release create "v$VERSION" Readingale.dmg appcast.xml --target "$GITHUB_SHA" --title "Readingale $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --latest
