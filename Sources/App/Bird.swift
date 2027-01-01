@@ -70,18 +70,18 @@ struct Bird: View {
 
     /// One-colour menu bar versions. macOS tints them to suit the menu bar.
     @MainActor static let menuBarReady = glyph(width: 700) { context in
-        fill(Path("M752 282L872 316L756 346Z"), in: context)
+        fill(Path(svg: "M752 282L872 316L756 346Z"), in: context)
         awake(in: context)
     }
     @MainActor static let menuBarReading = glyph(width: 870) { context in
-        fill(Path("M750 276L872 226L764 316ZM764 320L856 356L750 362Z"), in: context)
+        fill(Path(svg: "M750 276L872 226L764 316ZM764 320L856 356L750 362Z"), in: context)
         awake(in: context)
-        stroke(Path("M918 232C947 273 947 315 918 356M984 186C1036 258 1036 330 984 402"), 34, in: context)
+        stroke(Path(svg: "M918 232C947 273 947 315 918 356M984 186C1036 258 1036 330 984 402"), 34, in: context)
     }
     @MainActor static let menuBarAsleep = glyph(width: 870) { context in
-        fill(Path("M1000 226C950 204 885 240 885 308C885 400 1030 440 1074 360C1000 370 960 290 1000 226Z"), in: context)
+        fill(Path(svg: "M1000 226C950 204 885 240 885 308C885 400 1030 440 1074 360C1000 370 960 290 1000 226Z"), in: context)
         context.concatenate(Art.nodding)
-        fill(Path("M756 284L862 384L748 352Z"), in: context)
+        fill(Path(svg: "M756 284L862 384L748 352Z"), in: context)
         fill(Art.body, in: context)
         context.setBlendMode(.clear)
         stroke(Art.closedEye, 24, in: context)
@@ -124,13 +124,13 @@ struct Bird: View {
 }
 
 private enum Art {
-    static let body = Path("M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z")
-    static let wing = Path("M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z")
-    static let legs = Path("M478 590L478 656M546 590L546 656")
-    static let upperBeak = Path("M756 268L858 240L766 316Z")
-    static let lowerBeak = Path("M766 312L842 340L758 350Z")
-    static let restingBeak = Path("M756 284L846 372L752 346Z")
-    static let closedEye = Path("M664 290C681 307 700 307 718 294")
+    static let body = Path(svg: "M232 372L262 318L392 432C440 396 500 376 548 352C556 268 612 222 672 226C722 229 756 262 766 300C770 316 770 330 768 342C772 480 680 606 520 606C410 606 340 548 306 452Z")
+    static let wing = Path(svg: "M372 462C440 420 530 430 590 482C540 556 430 560 372 462Z")
+    static let legs = Path(svg: "M478 590L478 656M546 590L546 656")
+    static let upperBeak = Path(svg: "M756 268L858 240L766 316Z")
+    static let lowerBeak = Path(svg: "M766 312L842 340L758 350Z")
+    static let restingBeak = Path(svg: "M756 284L846 372L752 346Z")
+    static let closedEye = Path(svg: "M664 290C681 307 700 307 718 294")
     /// Sunk onto its feet with the head forward.
     static let nodding = CGAffineTransform(translationX: -6, y: 52).concatenating(turn(15, x: 514, y: 658))
 
@@ -145,7 +145,7 @@ private enum Art {
 
 private extension Path {
     /// Reads the M, L, C and Z commands of SVG path data.
-    init(_ data: String) {
+    init(svg data: String) {
         self.init()
         let scanner = Scanner(string: data)
         func point() -> CGPoint { CGPoint(x: scanner.scanDouble() ?? 0, y: scanner.scanDouble() ?? 0) }
