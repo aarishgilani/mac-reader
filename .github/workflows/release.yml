@@ -43,6 +43,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/dmg"
           bash build_app.sh "$RUNNER_TEMP/dmg" arm64 x86_64
           codesign --verify --deep --strict "$RUNNER_TEMP/dmg/Readingale.app"
+      - name: Test the signing
+        run: bash Tests/test_signing.sh
+      - name: Sign the app
+        env:
+          SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_CERTIFICATE" ]; then
+            bash sign_app.sh "$RUNNER_TEMP/dmg/Readingale.app"
+          else
+            echo "::warning::No signing certificate, so macOS will ask for permissions again after this update."
+          fi
       - name: Install the voice from the built app and speak
         run: |
           VOICE="$RUNNER_TEMP/dmg/Readingale.app/Contents/Resources/voice"

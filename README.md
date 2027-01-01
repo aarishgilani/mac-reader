@@ -57,6 +57,12 @@ For a minor or major release, run **Build and release** from the Actions tab and
 or set a higher version in `Info.plist`. Otherwise leave that version alone: the released number comes from the
 git tags and is written into the app during the build.
 
+### Signing
+
+Releases are signed with a free, self-made certificate, so macOS can recognise an update as the same app and keep its
+permissions. `make_certificate.sh` makes it once, on your own Mac, and stores it in the repo's GitHub secrets. Keep the
+backup it leaves in `~/Documents/Readingale signing` private. It does not replace Apple's notarization.
+
 ## Code
 
 - `Sources/Core`: page layout, sentences, page-change detection. No Apple frameworks.
