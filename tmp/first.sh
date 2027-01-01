@@ -8,13 +8,14 @@ pref() { defaults read ca.local.readingale "$1" 2>/dev/null; }
 bash sign_app.sh $APP; defaults delete ca.local.readingale 2>/dev/null; rm -rf "$HOME/Library/Application Support/Readingale"
 open -a TextEdit; sleep 2; open $APP; sleep 6
 ok "window opens by itself" has; "$C" list; shot f1see
-"$C" 110 368; sleep 6; ok "System Settings opened" 'pgrep -x "System Settings" >/dev/null'; "$C" list; shot f2list
+"$C" 110 368; sleep 4; ok "one thing at a time" '! pgrep -x "System Settings" >/dev/null'; "$C" list; shot f2asks
+"$C" 300 146 universalAccessAuthWarn; sleep 5; ok "System Settings opened" 'pgrep -x "System Settings" >/dev/null'; shot f2list
 grant kTCCServiceScreenCapture; OLD=$(pgrep -x Readingale)
-osascript -e 'tell application "System Settings" to quit'; sleep 3; "$C" list; shot f3back
+osascript -e 'tell application "System Settings" to quit'; sleep 3; ok "window is in front again" '"$C" list | head -1 | grep -q Readingale'; "$C" list; shot f3back
 pgrep -x Readingale | grep -q "^$OLD$" && "$C" 110 368; sleep 6
 NEW=$(pgrep -x Readingale); echo "pid $OLD then $NEW"
 ok "reopened by itself" '[ -n "$NEW" ] && [ "$NEW" != "$OLD" ]'; ok "window came back" has; shot f4turn
-"$C" 110 368; sleep 5; shot f5accessibility
+"$C" 110 368; sleep 4; shot f5accessibility; "$C" 300 146 universalAccessAuthWarn; sleep 4; "$C" list
 grant kTCCServiceAccessibility; sleep 3; shot f6voice
 osascript -e 'tell application "System Settings" to quit'; 
 for i in $(seq 90); do [ -e "$HOME/Library/Application Support/Readingale/installed" ] && break; sleep 2; done

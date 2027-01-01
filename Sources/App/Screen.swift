@@ -161,6 +161,12 @@ enum Permissions {
     /// Adds Readingale to the Screen Recording list. macOS shows its own message the first time only.
     static func askToSee() { CGRequestScreenCaptureAccess() }
 
+    /// Whether macOS has its own permission message on screen.
+    static var isAsking: Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.contains { $0[kCGWindowOwnerName as String] as? String == "universalAccessAuthWarn" }
+    }
+
     /// Opens Privacy & Security, at one of its lists when given.
     static func openSettings(_ list: String?) {
         let page = "x-apple.systempreferences:com.apple.preference.security" + (list.map { "?" + $0 } ?? "")

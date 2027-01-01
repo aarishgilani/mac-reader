@@ -52,7 +52,9 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
             window.isMovableByWindowBackground = true
             // Comes to the desktop in use, and over a full-screen app, so it can't open out of sight.
             window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-            window.contentView = NSHostingView(rootView: SetupView(setup: self, reader: reader))
+            let content = NSHostingView(rootView: SetupView(setup: self, reader: reader))
+            content.safeAreaRegions = []   // the red runs up behind the title bar
+            window.contentView = content
             window.delegate = self
             window.center()
             self.window = window
@@ -75,7 +77,12 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
 
     @objc private func appLeft(_ note: Notification) {
         let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-        if app?.bundleIdentifier == "com.apple.systempreferences" && window?.isVisible == true { window?.orderFrontRegardless() }
+        guard app?.bundleIdentifier == "com.apple.systempreferences", window?.isVisible == true, !isFinished else { return }
+        Task {
+            // Let whatever comes forward next do so first, or it would land on top.
+            try? await Task.sleep(for: .milliseconds(400))
+            window?.orderFrontRegardless()
+        }
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -111,14 +118,22 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
 
     func askToSee() {
         Permissions.askToSee()
-        Permissions.openSettings("Privacy_ScreenCapture")
+        showListUnlessAsking("Privacy_ScreenCapture")
         askedToSee = true
         refresh()
     }
 
     func askToTurn() {
         _ = Permissions.canControlBooks(ask: true)
-        Permissions.openSettings(Permissions.limitsControlToApps ? nil : "Privacy_Accessibility")
+        showListUnlessAsking(Permissions.limitsControlToApps ? nil : "Privacy_Accessibility")
+    }
+
+    /// macOS asks with a message that opens the list itself, but only the first time. After that, open the list here.
+    private func showListUnlessAsking(_ list: String?) {
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if !Permissions.isAsking { Permissions.openSettings(list) }
+        }
     }
 
     func skipTurning() {
@@ -220,8 +235,8 @@ struct SetupView: View {
                     Action(name: "Quit Readingale", run: setup.quit), nil)
         case .see:
             return ("Let it see the page",
-                    "macOS calls this Screen Recording. Turn on Readingale in the list that opens. It takes pictures of the window it is reading and nothing else, and doesn't keep them.",
-                    Action(name: "Open Screen Recording", run: setup.askToSee), nil)
+                    "When macOS asks about Screen Recording, click Open System Settings and turn on Readingale in the list. It takes pictures of the window it is reading and nothing else, and doesn't keep them.",
+                    Action(name: "Allow Screen Recording", run: setup.askToSee), nil)
         case .reopen:
             return ("Now reopen Readingale",
                     "Once Readingale is turned on in the list, it has to start again before macOS lets it see. This window comes back by itself.",
@@ -230,8 +245,8 @@ struct SetupView: View {
             return ("Let it turn the page",
                     Permissions.limitsControlToApps
                         ? "In Privacy & Security, open System & App Protection Override and click +. Add Readingale, pick Choose Apps, and add only Books."
-                        : "macOS calls this Accessibility. Turn on Readingale in the list that opens. It uses this only to turn pages in Books.",
-                    Action(name: Permissions.limitsControlToApps ? "Open Privacy & Security" : "Open Accessibility", run: setup.askToTurn),
+                        : "When macOS asks about Accessibility, click Open System Settings and turn on Readingale in the list. It uses this only to turn pages in Books.",
+                    Action(name: Permissions.limitsControlToApps ? "Open Privacy & Security" : "Allow Accessibility", run: setup.askToTurn),
                     Action(name: "I'll turn them myself", run: setup.skipTurning))
         case .voice:
             if reader.installProgress != nil {
@@ -319,7 +334,7 @@ private struct Wire: View {
         ZStack(alignment: .topLeading) {
             Color.cloth
             line.stroke(Color(hex: 0x7D140E), lineWidth: 7)
-            line.trim(from: 0, to: [0.17, 0.5, 1][perch]).stroke(Plumage.yellow.body, lineWidth: 7)
+            line.trim(from: 0, to: [0.195, 0.525, 1][perch]).stroke(Plumage.yellow.body, lineWidth: 7)
             ForEach(0..<3) { index in
                 Text(Self.names[index] + (index < perch ? " ✓" : ""))
                     .font(.system(size: 15, weight: index == perch ? .semibold : .regular))
