@@ -1,5 +1,5 @@
 name: First launch check
-on: {push: {branches: [first-launch], paths: ["Sources/**", "Tests/**", "tmp/**", ".github/workflows/first-launch.yml"]}}
+on: {push: {branches: [first-launch], paths: ["Sources/**", "Tests/**", "tmp/**", "voice/**", ".github/workflows/first-launch.yml"]}}
 permissions: {contents: read}
 jobs:
   ui:
@@ -21,3 +21,18 @@ jobs:
           bash make_certificate.sh --local "$RUNNER_TEMP/keys"
           export SIGNING_CERTIFICATE=$(base64 -i "$RUNNER_TEMP/keys/certificate.p12") SIGNING_PASSWORD=$(cat "$RUNNER_TEMP/keys/password.txt")
           bash tmp/first.sh
+  overlap:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          DATA="$HOME/Library/Application Support/Readingale"
+          for stop in "Getting ready" "Setting up" "Downloading the voice model"; do
+            rm -rf "$DATA"; : > /tmp/one
+            bash -c 'bash voice/install_voice.sh 2>/dev/null > >(tee /tmp/one >/dev/null)' & 
+            for i in $(seq 300); do grep -q "$stop" /tmp/one && break; sleep 0.1; done
+            bash voice/install_voice.sh > /tmp/two 2>&1 || { tail -3 /tmp/two; exit 1; }
+            [ -e "$DATA/installed" ] && echo "ok   started again during: $stop ($(tail -1 /tmp/one))"
+            pgrep -f "$DATA" && { echo "FAIL something is still running"; exit 1; } || true
+          done
