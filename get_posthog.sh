@@ -22,7 +22,7 @@ for arch in "${@:-$(uname -m)}"; do
     for file in "$SDK"/ObjCExceptionSupport/*.m; do
         clang -c -O2 -fobjc-arc -fmodules -target "$arch-apple-macos14.0" -isysroot "$(xcrun --show-sdk-path)" "$file" -o "$OUT/$(basename "$file").o"
     done
-    find "$SDK" -name "*.swift" > "$OUT/files"
+    find "$SDK" -name "*.swift" | sed 's/.*/"&"/' > "$OUT/files"
     swiftc -O -whole-module-optimization -swift-version 5 -parse-as-library -suppress-warnings -target "$arch-apple-macos14.0" \
         -D SWIFT_PACKAGE -I "$SDK/PrivateModules/PostHogObjCExceptionSupport" -module-name PostHog \
         -emit-module -emit-module-path "$OUT/PostHog.swiftmodule" -emit-object @"$OUT/files" -o "$OUT/PostHog.o"
