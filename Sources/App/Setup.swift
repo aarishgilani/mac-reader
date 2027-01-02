@@ -301,7 +301,7 @@ struct SetupView: View {
                     Text(status).monospacedDigit()
                 }
                 if usage.isAvailable && (setup.step == .see || setup.step == .reopen) {
-                    Toggle("Share anonymous counts of opens and reading starts, never what you read", isOn: $usage.isShared)
+                    Toggle("Share anonymous counts of opens, updates and reading starts, never what you read", isOn: $usage.isShared)
                 }
             }
             .font(.system(size: 14))

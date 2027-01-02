@@ -63,13 +63,15 @@ Quit Readingale, then delete:
 
 - `Readingale.app`, from Applications, or from `~/Applications` if you built it from source
 - `~/Library/Application Support/Readingale`, which holds the natural voice
+- `~/Library/Application Support/ca.local.readingale`, which holds the random number for use counts
 - `~/.local/share/uv` and `~/.cache/uv`, left by the voice's installer, unless you use [uv](https://github.com/astral-sh/uv) yourself
 
 Then remove Readingale from the two lists in System Settings → Privacy & Security.
 
 ## Privacy
 
-Readingale has no accounts, adverts or tracking. [What it stores and when it goes online](https://aarishgilani.github.io/mac-reader/privacy.html).
+Readingale has no accounts or adverts. Released copies count how often they are opened, updated and start reading, under a
+random number and with nothing about your books. Turn off **Share anonymous use counts** in the menu to stop it. [What it stores and when it goes online](https://aarishgilani.github.io/mac-reader/privacy.html).
 
 ## Licence
 

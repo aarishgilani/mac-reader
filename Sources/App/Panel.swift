@@ -80,7 +80,7 @@ struct Panel: View {
             }
             if usage.isAvailable {
                 Toggle("Share anonymous use counts", isOn: $usage.isShared)
-                    .help("Counts app opens and reading starts. Never what you read.")
+                    .help("Counts app opens, updates and reading starts. Never what you read.")
             }
 
             Divider()

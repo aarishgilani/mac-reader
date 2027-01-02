@@ -7,6 +7,8 @@ echo "  -- a copy without a key"; defaults delete $B 2>/dev/null; echo "STEP no 
 setup /Applications/Readingale.app
 echo "  -- first launch"; echo "STEP real app, first launch" >> /tmp/server.log; open /Applications/Readingale.app; sleep 6; shot u1welcome; pkill -x Readingale; sleep 1
 echo "STEP real app, second launch" >> /tmp/server.log; open /Applications/Readingale.app; sleep 6; pkill -x Readingale; sleep 1
+echo "STEP updated from 1.8.5" >> /tmp/server.log; defaults write $B lastVersion 1.8.5; open /Applications/Readingale.app; sleep 6; pkill -x Readingale; sleep 1
+echo "STEP updated from before counting" >> /tmp/server.log; defaults delete $B lastVersion; defaults write $B setUp -bool true; open /Applications/Readingale.app; sleep 6; pkill -x Readingale; sleep 1; defaults delete $B setUp
 echo "STEP real app, switched off" >> /tmp/server.log; defaults write $B sharesUsage -bool false; open /Applications/Readingale.app; sleep 6; pkill -x Readingale; sleep 1; defaults delete $B sharesUsage
 sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier,flags) VALUES ('kTCCServiceScreenCapture','$B',0,2,4,1,'UNUSED',0),('kTCCServiceAccessibility','$B',0,2,4,1,'UNUSED',0),('kTCCServiceScreenCapture','ca.local.usagetest',0,2,4,1,'UNUSED',0);"
 defaults write $B setUp -bool true; open /Applications/Readingale.app; sleep 5; osascript -e 'tell application "System Events" to tell process "Readingale" to click menu bar item 1 of menu bar 2' & sleep 3; shot u2menu; pkill -x Readingale
