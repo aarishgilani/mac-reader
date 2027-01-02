@@ -19,13 +19,14 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
     /// macOS normally tells us when page turning is allowed. If it doesn't, reopening finds out.
     @Published private(set) var askedToTurn = false
 
-    let reader: Reader
+    let reader: Reader, usage: Usage
     private var window: NSWindow?
     private var watch: Task<Void, Never>?
     private var askedToSee = false, usesAppleVoice = false, heard = false, triedVoice = false
 
-    init(reader: Reader, showing step: Step = .see) {
+    init(reader: Reader, usage: Usage, showing step: Step = .see) {
         self.reader = reader
+        self.usage = usage
         self.step = step
     }
 
@@ -55,7 +56,7 @@ final class Setup: NSObject, ObservableObject, NSWindowDelegate {
             window.isMovableByWindowBackground = true
             // Comes to the desktop in use, and over a full-screen app, so it can't open out of sight.
             window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-            let content = NSHostingView(rootView: SetupView(setup: self, reader: reader))
+            let content = NSHostingView(rootView: SetupView(setup: self, reader: reader, usage: usage))
             content.safeAreaRegions = []   // the red runs up behind the title bar
             window.contentView = content
             window.delegate = self
@@ -187,6 +188,7 @@ struct SetupView: View {
 
     @ObservedObject var setup: Setup
     @ObservedObject var reader: Reader
+    @ObservedObject var usage: Usage
 
     var body: some View {
         VStack(spacing: 0) {
@@ -297,6 +299,9 @@ struct SetupView: View {
                     Toggle("Then download the natural voice, about 350 MB", isOn: $setup.wantsVoice)
                 } else {
                     Text(status).monospacedDigit()
+                }
+                if usage.isAvailable && (setup.step == .see || setup.step == .reopen) {
+                    Toggle("Share anonymous counts of opens and reading starts, never what you read", isOn: $usage.isShared)
                 }
             }
             .font(.system(size: 14))

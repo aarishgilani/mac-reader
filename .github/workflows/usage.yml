@@ -1,0 +1,11 @@
+name: Usage check
+on: {push: {branches: [analytics], paths: ["Sources/**", "tmp/**", "*.sh", "Info.plist", ".github/workflows/usage.yml"]}}
+permissions: {contents: read}
+jobs:
+  usage:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: time bash build_app.sh /Applications arm64 x86_64 && codesign --verify --deep --strict /Applications/Readingale.app && du -sh /Applications/Readingale.app /Applications/Readingale.app/Contents/MacOS/Readingale
+      - run: bash tmp/usage.sh

@@ -22,6 +22,7 @@ export SIGNING_CERTIFICATE SIGNING_PASSWORD
 
 bash build_app.sh "$WORK/installed"
 set_plist "$WORK/installed" "Add SUPublicEDKey string $(swift public_key.swift < "$WORK/keys/update_key.txt")"
+set_plist "$WORK/installed" "Set PostHogKey ''"   # tests are not readers
 mkdir "$WORK/site"
 for number in 8 9; do
     ditto "$WORK/installed" "$WORK/v$number"
