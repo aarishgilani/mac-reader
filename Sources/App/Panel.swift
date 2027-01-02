@@ -43,9 +43,7 @@ struct Panel: View {
                 }
             }
 
-            Picker("Voice", selection: $reader.voiceID) {
-                ForEach(reader.voices) { Text($0.name).tag($0.id) }
-            }
+            Choice("Voice", selection: $reader.voiceID, options: reader.voices.map { ($0.id, $0.name) })
             if let progress = reader.installProgress {
                 Text(progress).foregroundStyle(.secondary)
             } else if reader.canAddVoice {
@@ -65,10 +63,8 @@ struct Panel: View {
             }
             .help("Silence between sentences")
             HStack {
-                Picker("Sleep timer", selection: $reader.sleepMinutes) {
-                    Text("Off").tag(0)
-                    ForEach(SleepTimer.choices, id: \.self) { Text("\($0) min").tag($0) }
-                }
+                Choice("Sleep timer", selection: $reader.sleepMinutes,
+                       options: [(0, "Off")] + SleepTimer.choices.map { ($0, "\($0) min") })
                 if reader.sleepMinutes > 0 && reader.state != .idle {
                     Text("\(reader.sleepMinutesLeft) min left").monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -114,6 +110,51 @@ struct Panel: View {
         page.queryItems = [URLQueryItem(name: "template", value: "problem.yml"), URLQueryItem(name: "version", value: version),
                            URLQueryItem(name: "macos", value: "\(system.majorVersion).\(system.minorVersion).\(system.patchVersion)")]
         return page.url!
+    }
+}
+
+/// A drop-down drawn in the panel's own colours. The standard one can keep its light mode colours in dark mode,
+/// which leaves black words on dark grey.
+struct Choice<Value: Hashable>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: [(value: Value, name: String)]
+
+    init(_ title: String, selection: Binding<Value>, options: [(Value, String)]) {
+        self.title = title
+        _selection = selection
+        self.options = options.map { (value: $0.0, name: $0.1) }
+    }
+
+    private var current: String { options.first { $0.value == selection }?.name ?? "" }
+
+    var body: some View {
+        HStack {
+            Text(title).accessibilityHidden(true)
+            Menu {
+                Picker(title, selection: $selection) {
+                    ForEach(options, id: \.value) { Text($0.name).tag($0.value) }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            } label: {
+                HStack {
+                    Text(current).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small).foregroundStyle(.secondary)
+                }
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
+                .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .accessibilityLabel(title)
+            .accessibilityValue(current)
+        }
     }
 }
 
