@@ -1,6 +1,6 @@
 #!/bin/bash
 # Downloads PostHog's Swift SDK once and builds it into .posthog/<arch>: bash get_posthog.sh [arch ...]
-# Its screen recording, crash reporting and survey parts are left out. https://github.com/PostHog/posthog-ios
+# Its screen recording, crash reporting, survey and Shortcuts parts are left out. https://github.com/PostHog/posthog-ios
 set -euo pipefail
 cd "$(dirname "$0")"
 VERSION=4.8.0
@@ -22,7 +22,7 @@ for arch in "${@:-$(uname -m)}"; do
     for file in "$SDK"/ObjCExceptionSupport/*.m; do
         clang -c -O2 -fobjc-arc -fmodules -target "$arch-apple-macos14.0" -isysroot "$(xcrun --show-sdk-path)" "$file" -o "$OUT/$(basename "$file").o"
     done
-    find "$SDK" -name "*.swift" | sed 's/.*/"&"/' > "$OUT/files"
+    find "$SDK" -name "*.swift" ! -path "*/AppIntents/*" | sed 's/.*/"&"/' > "$OUT/files"
     swiftc -O -whole-module-optimization -swift-version 5 -parse-as-library -suppress-warnings -target "$arch-apple-macos14.0" \
         -D SWIFT_PACKAGE -I "$SDK/PrivateModules/PostHogObjCExceptionSupport" -module-name PostHog \
         -emit-module -emit-module-path "$OUT/PostHog.swiftmodule" -emit-object @"$OUT/files" -o "$OUT/PostHog.o"
