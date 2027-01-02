@@ -42,15 +42,23 @@ final class Usage: ObservableObject {
     }
     func startedReading() { send("started_reading") }
 
-    /// PostHog adds the time and the random number.
+    /// Made here, because PostHog's own number contains the time, and replacing it sends the old and new one together.
+    private var installID: String {
+        if let id = UserDefaults.standard.string(forKey: "usageID") { return id }
+        let id = UUID().uuidString.lowercased()
+        UserDefaults.standard.set(id, forKey: "usageID")
+        return id
+    }
+
+    /// PostHog adds the time.
     private func send(_ event: String, _ properties: [String: Any] = [:]) {
-        if isRunning { PostHogSDK.shared.capture(event, properties: properties) }
+        guard isRunning else { return }
+        PostHogSDK.shared.capture(event, distinctId: installID, properties: properties)
     }
 
     private func start() {
         guard isAvailable, !isRunning else { return }
         let config = PostHogConfig(projectToken: key, host: host)
-        config.getAnonymousId = { _ in UUID() }   // PostHog's own number contains the time it was made
         config.personProfiles = .never
         config.disableGeoIp = true
         config.captureApplicationLifecycleEvents = false
@@ -60,6 +68,7 @@ final class Usage: ObservableObject {
         config.sendFeatureFlagEvent = false
         config.setDefaultPersonProperties = false
         config.flushAt = 1
+        config.flushIntervalSeconds = 5   // for one that arrives while another is on its way
         config.setBeforeSend { event in
             guard ["app_opened", "app_updated", "started_reading"].contains(event.event) else { return nil }
             event.properties = event.properties.filter { Self.allowed.contains($0.key) }
@@ -71,11 +80,17 @@ final class Usage: ObservableObject {
         isRunning = true
     }
 
+    /// Where PostHog keeps what it hasn't sent yet.
+    private var unsent: URL {
+        URL.applicationSupportDirectory.appending(components: Bundle.main.bundleIdentifier ?? "", key)
+    }
+
     private func stop() {
         guard isRunning else { return }
         PostHogSDK.shared.optOut()
-        PostHogSDK.shared.reset()   // a new number if it is ever turned on again
+        try? FileManager.default.removeItem(at: unsent)
         PostHogSDK.shared.close()
+        UserDefaults.standard.removeObject(forKey: "usageID")
         isRunning = false
     }
 }
