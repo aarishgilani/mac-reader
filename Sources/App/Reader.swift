@@ -40,6 +40,9 @@ final class Reader: ObservableObject {
     @Published private(set) var installProgress: String?
     @Published private(set) var installError: String?
 
+    /// Called each time reading a book or window starts.
+    var onStart: () -> Void = {}
+
     private let neural = NeuralSpeech()
     private let system = SystemSpeech()
     private var task: Task<Void, Never>?
@@ -225,6 +228,7 @@ final class Reader: ObservableObject {
         var emptyPages = 0, pagesRead = 0
         status = "Reading \(target.title ?? "page")"
         var page = try await snapshot(target)
+        onStart()
 
         while true {
             let text = PageParser.parse(page.lines, windowTitle: target.title,

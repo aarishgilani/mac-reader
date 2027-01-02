@@ -4,6 +4,7 @@ struct Panel: View {
     @ObservedObject var reader: Reader
     @ObservedObject var updates: Updates
     @ObservedObject var setup: Setup
+    @ObservedObject var usage: Usage
 
     var body: some View {
         VStack(spacing: 0) {
@@ -76,6 +77,10 @@ struct Panel: View {
 
             if updates.isAvailable {
                 Toggle("Check for updates every day", isOn: $updates.checksAutomatically)
+            }
+            if usage.isAvailable {
+                Toggle("Share anonymous use counts", isOn: $usage.isShared)
+                    .help("Counts app opens, updates and reading starts. Never what you read.")
             }
 
             Divider()

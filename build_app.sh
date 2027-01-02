@@ -9,9 +9,11 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
 bash get_sparkle.sh
+bash get_posthog.sh "${ARCHS[@]}"
 for arch in "${ARCHS[@]}"; do
     swiftc -O -swift-version 5 -parse-as-library -suppress-warnings -target "$arch-apple-macos14.0" \
         -F .sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
+        -I ".posthog/$arch" -I .posthog/source/PostHog/PrivateModules/PostHogObjCExceptionSupport -L ".posthog/$arch" -lPostHog \
         Sources/Core/*.swift Sources/App/*.swift -o "$WORK/$arch"
 done
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/voice" "$WORK/icon.iconset"
@@ -31,4 +33,5 @@ for extra in XPCServices Headers PrivateHeaders Modules; do
 done
 cp LICENSE NOTICES.md "$APP/Contents/Resources/"
 cp .sparkle/LICENSE "$APP/Contents/Resources/Sparkle-LICENSE.txt"
+cp .posthog/source/LICENSE "$APP/Contents/Resources/PostHog-LICENSE.txt"
 bash codesign_all.sh "$APP" --sign -

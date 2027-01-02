@@ -24,6 +24,7 @@ app.setActivationPolicy(.accessory)
 }
 
 MainActor.assumeIsolated {
+    let usage = Usage()
     let long = "However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters."
     draw("stages", HStack(alignment: .top, spacing: 12) {
         VStack(spacing: 12) {
@@ -54,7 +55,7 @@ MainActor.assumeIsolated {
         ForEach(0..<3) { column in
             VStack(spacing: 12) {
                 ForEach([column, column + 3], id: \.self) { index in
-                    Panel(reader: Reader(), updates: Updates(showing: steps[index]), setup: Setup(reader: Reader())).background(Color(nsColor: .windowBackgroundColor))
+                    Panel(reader: Reader(), updates: Updates(showing: steps[index]), setup: Setup(reader: Reader(), usage: usage), usage: usage).background(Color(nsColor: .windowBackgroundColor))
                 }
             }
         }
@@ -65,7 +66,7 @@ MainActor.assumeIsolated {
             VStack(spacing: 12) {
                 ForEach(column, id: \.self) { step in
                     let reader = Reader()
-                    SetupView(setup: Setup(reader: reader, showing: step), reader: reader)
+                    SetupView(setup: Setup(reader: reader, usage: usage, showing: step), reader: reader, usage: usage)
                 }
             }
         }

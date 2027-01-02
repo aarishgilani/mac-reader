@@ -7,6 +7,7 @@ Readingale itself is under the [GNU General Public License, version 3](LICENSE).
 | Part | What it does | Licence |
 | --- | --- | --- |
 | [Sparkle 2.11.2](https://sparkle-project.org) | Installs updates | MIT, and others named in `Sparkle-LICENSE.txt` inside the app |
+| [PostHog for Apple platforms 4.8.0](https://github.com/PostHog/posthog-ios) | Counts app opens, updates and reading starts | MIT, and others named in `PostHog-LICENSE.txt` inside the app |
 
 ## Downloaded to your Mac when you add the natural voice
 
