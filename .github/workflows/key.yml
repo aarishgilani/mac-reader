@@ -1,0 +1,12 @@
+name: Key check
+on: {push: {branches: [key-check]}}
+permissions: {contents: read}
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          K=$(sed -n 's/.*PostHogKey<\/key><string>\(.*\)<\/string>/\1/p' Info.plist); H=$(sed -n 's/.*PostHogHost<\/key><string>\(.*\)<\/string>/\1/p' Info.plist)
+          for k in "$K" phc_notARealKey0000000000000000000000000000000; do echo "RESULT ${k:0:8} $(curl -s -w ' %{http_code}' "$H/array/$k/config" | cut -c1-600)"; done
+          echo "RESULT eu $(curl -s -w ' %{http_code}' "https://eu.i.posthog.com/array/$K/config" | tail -c 200)"
